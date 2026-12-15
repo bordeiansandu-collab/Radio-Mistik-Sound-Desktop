@@ -37,6 +37,7 @@ nodes.plShuffle.onclick()
 audio=null
 vm.runInNewContext(fs.readFileSync('playlist.js','utf8'),{playback:{watch(){},state(){}},window:{},document,Audio,localStorage,URL,stop(){}})
 assert.equal(nodes.personalList.children.length,3)
+assert.equal(nodes.plStatus.textContent,'3 elemente în playlist')
 assert.equal(audio.volume,.34)
 assert.equal(audio.muted,true)
 let reject

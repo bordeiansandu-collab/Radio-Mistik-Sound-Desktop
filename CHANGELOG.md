@@ -1,5 +1,15 @@
 ﻿# Istoricul modificărilor
 
+## 1.1.2 — 15 decembrie 2026
+
+- Electron 45.7.0 x64, metadate HTTPS, validarea comunicării IPC și a datelor importate.
+- Reconectare progresivă pentru radio și fluxurile din playlist, inclusiv la reluarea sistemului.
+- Un singur osciloscop cu 40 de bare în antet, dezactivabil, cu țintă de 30 FPS și suspendare în fundal.
+- Salvare automată a playlisturilor și referințelor locale compatibile. Export, restaurare JSON și copie inițială la actualizare.
+- Notificări filtrate după redare, opțiuni pentru System Tray și temporizator personalizat.
+- Setări compacte, adaptare la fereastră și verificări îmbunătățite ale actualizărilor GitHub.
+- Temele Dark și Light, grafica și profilul stabil sunt păstrate. Kitul Windows x64 nu este semnat digital.
+
 ## 1.1.1
 
 - Temele Dark și Light au aceeași grafică, tipografie și dispunere a comenzilor.

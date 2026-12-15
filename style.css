@@ -9,7 +9,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:var(--glass);border:2px solid var(--edge);border-radius:18px;box-shadow:inset 0 0 10px #30d9ff33,0 5px 12px #0005;font-weight:bold}
 button:hover{filter:brightness(1.15)}
 button:active{scale:.98}
-#dashboard :is(button,input,.tile,.panel,.cover,.wave,h1,#title,#artist,.table,#plStatus){position:absolute;margin:0}
+#dashboard :is(button,input,.tile,.panel,.cover,h1,#title,#artist,.table,#plStatus){position:absolute;margin:0}
 #dashboard .tile{border:0;border-radius:17px;background-color:transparent;box-shadow:none;background-repeat:no-repeat}
 #dashboard button.tile:hover{box-shadow:0 0 19px #ffa72b}
 #dashboard #settings{border-radius:50%}#switchTheme{border-radius:40px!important}
@@ -27,7 +27,7 @@ h1{left:184px;top:278px;font-size:35px}
 #artist{top:659px;color:var(--accent);font-size:24px}
 .track-scroll-text{display:inline-block}.track-moving{animation:roll var(--track-duration) linear infinite}
 @keyframes roll{from{transform:translateX(var(--track-start))}to{transform:translateX(var(--track-distance))}}
-.wave{top:690px;left:38px;width:510px;height:44px}
+
 
 #play,#stop,#plPlay,#plPrev,#plNext,#plShuffle,#plRepeat,#plStop{top:660px;border-radius:50%;width:63px;height:63px;font: bold 32px 'Segoe UI Symbol'}
 #play,#plPlay,#dashboard .active:not(.tile),#dashboard .selected:not(li button){border:3px solid #ffebaf;background:radial-gradient(ellipse,#30190c,#552508 65%,#f88913);box-shadow:0 0 9px #ff8c00,0 0 22px #ff8100,inset 0 0 10px orange;color:white}
@@ -62,7 +62,7 @@ li button:first-child:before{content:'♫';display:inline-block;width:70px;color
 dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}dialog button,dialog input,dialog textarea,dialog select{padding:8px 12px;border-radius:10px;margin:4px;background:var(--glass);background-color:var(--bg);border:1px solid var(--edge);max-width:100%}
 dialog option{background:var(--bg)}dialog label{display:block}dialog img{width:40px;vertical-align:middle;margin-right:10px}dialog h2{color:var(--accent)}dialog li{margin:5px}
 #history{max-height:210px;overflow:auto}#contactForm :is(input:not([type=checkbox]),textarea,select){width:98%}
-#viewport{padding-top:35px} body:before{content:"Radio Mistik Sound Desktop 1.1.1";position:fixed;top:0;left:0;padding:0 12px;font:14px/35px Segoe UI;right:145px;-webkit-app-region:drag} #itemName{overflow-wrap:anywhere}
+#viewport{padding-top:35px} body:before{content:"Radio Mistik Sound Desktop 1.1.2";position:fixed;top:0;left:0;padding:0 12px;font:14px/35px Segoe UI;right:145px;-webkit-app-region:drag} #itemName{overflow-wrap:anywhere}
 
 
 .bars{background:url(design.webp) -1344px -669px /1670px 941px;border-radius:20px}
@@ -257,14 +257,14 @@ body.light:before{color:#18536b;font-weight:600}
 .light #dashboard .brandLayer{filter:invert(1) hue-rotate(180deg) saturate(1.4);mix-blend-mode:multiply}
 .light #dashboard :is(#switchTheme,#settings){filter:invert(1) hue-rotate(180deg) saturate(1.5)}
 #meter{left:578px;top:58px;width:761px;height:108px;padding:7px 52px 18px;gap:7px}
-.wave{padding:3px 35px 7px;gap:4.7px;pointer-events:none}
-:is(#meter,.wave){display:grid;grid-template-columns:repeat(40,1fr);
+
+#meter{display:grid;grid-template-columns:repeat(40,1fr);
  background:radial-gradient(ellipse at 22% 84%,#02baff38,transparent 52%),radial-gradient(ellipse at 80% 84%,#ff880032,transparent 48%),linear-gradient(transparent,transparent);
  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
-:is(#meter,.wave):after{content:"";position:absolute;inset:auto 36px 16px;height:2px;background:linear-gradient(90deg,transparent,#02baff 12%,#9ceaff 46%,#ffca63 58%,#ff8205 86%,transparent)}
-:is(#meter,.wave) i{--tone:color-mix(in srgb,#00baff,#ff8900 var(--mix));background:linear-gradient(to top,var(--tone),color-mix(in srgb,var(--tone),white 32%));border-radius:4px 4px 1px 1px;box-shadow:0 0 10px color-mix(in srgb,var(--tone),transparent 42%);transform-origin:center bottom;transform:scaleY(0);will-change:transform}
-.light :is(#meter,.wave){background:radial-gradient(ellipse at 22% 84%,#39bcf328,transparent 55%),radial-gradient(ellipse at 80% 84%,#ffae292b,transparent 55%)}
-.light :is(#meter,.wave) i{--tone:color-mix(in srgb,#0087c9,#ed7600 var(--mix));box-shadow:none}
+#meter:after{content:"";position:absolute;inset:auto 36px 16px;height:2px;background:linear-gradient(90deg,transparent,#02baff 12%,#9ceaff 46%,#ffca63 58%,#ff8205 86%,transparent)}
+#meter i{--tone:color-mix(in srgb,#00baff,#ff8900 var(--mix));background:linear-gradient(to top,var(--tone),color-mix(in srgb,var(--tone),white 32%));border-radius:4px 4px 1px 1px;box-shadow:0 0 10px color-mix(in srgb,var(--tone),transparent 42%);transform-origin:center bottom;transform:scaleY(0);will-change:transform}
+.light #meter{background:radial-gradient(ellipse at 22% 84%,#39bcf328,transparent 55%),radial-gradient(ellipse at 80% 84%,#ffae292b,transparent 55%)}
+.light #meter i{--tone:color-mix(in srgb,#0087c9,#ed7600 var(--mix));box-shadow:none}
 
 
 
@@ -273,7 +273,23 @@ body.light:before{color:#18536b;font-weight:600}
 .light #dashboard header{background:linear-gradient(110deg,#e1f6ff,#fff 52%,#fff5df)}
 #dashboard .cover{clip-path:inset(0 round 28px)}
 
-:is(#meter,.wave) i{background:linear-gradient(to top,var(--tone),color-mix(in srgb,var(--tone),white 16%))}
+#meter i{background:linear-gradient(to top,var(--tone),color-mix(in srgb,var(--tone),white 16%))}
 
-#dashboard .wave:after{inset:auto 24px 6px;height:1px}
-#dashboard .wave i{border-radius:2.7px 2.7px .67px .67px}
+
+
+
+#prefs{max-height:calc(100dvh - 65px);overflow:auto;width:min(635px,94vw);line-height:1.55}
+#prefs details{border-top:1px solid var(--edge);padding:9px 0}
+#prefs summary{font-weight:650;cursor:pointer;padding:4px 0}
+#prefs details[open] summary{color:#18b8ee;margin-bottom:8px}
+.light #prefs details[open] summary{color:#006d99}
+#prefs button,#prefs select,#prefs input[type=number]{margin:4px 3px;max-width:100%}
+#prefs input[type=number]{width:90px;padding:8px;border-radius:8px}
+#prefs p{margin:6px 0}
+#prefs input[type=checkbox]{accent-color:#00baff}
+#prefs .prefsHead{margin-bottom:4px}
+#prefs #timerState{font-variant-numeric:tabular-nums}
+dialog{max-width:95vw;max-height:calc(100dvh - 52px);overflow:auto}
+@media(max-width:600px){#prefs .linkFields{grid-template-columns:1fr}}
+
+body:before{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

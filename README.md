@@ -1,31 +1,34 @@
-﻿# Radio Mistik Sound Desktop 1.1.1
+# Radio Mistik Sound Desktop 1.1.2
 
-Aplicația oficială Radio Mistik Sound pentru Windows 10 și 11, x64.
+Aplicația pentru Windows 10 și 11 x64 redă Radio Mistik Sound, Radio Mistik Popular, fluxuri online și fișiere audio locale.
 
-## Instalare
+## Instalare și actualizare de la 1.1.1
 
-Descarcă fișierul EXE din [Releases](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases). Verifică sursa și suma SHA-256 înainte de rulare. Installerul este **nesemnat digital**. Windows poate afișa un avertisment despre editorul necunoscut. Instalarea poate actualiza versiunea existentă.
+1. Folosește kitul oficial Radio Mistik Sound Setup 1.1.2.exe. După publicare, versiunile sunt disponibile pe [GitHub Releases](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases). Verifică sursa și compară SHA-256 cu fișierul publicat. Installerul nu are semnătură digitală și Windows poate afișa un avertisment despre editor.
+2. În 1.1.1 salvează playlistul online și închide aplicația prin **Ieșire** din meniul de lângă ceas. Dacă dorești o copie suplimentară, copiază directorul %APPDATA%\radio-mistik-sound după închidere.
+3. Actualizează în același cont Windows, păstrând directorul de instalare. Profilul stabil rămâne același. Nu șterge datele aplicației. Profilul separat al previzualizării nu se importă automat.
+4. La prima pornire, 1.1.2 creează în profil copia inainte-de-1.1.2.json din preferințele și lista disponibile. Versiunea 1.1.1 nu salva fișierele audio locale. Aceste fișiere trebuie selectate din nou o singură dată. Un element nesalvat în versiunea veche nu se poate recupera din profil.
 
-## Redare
+## Utilizare
 
-- Selectează Radio Mistik Sound sau Radio Mistik Popular și apasă Redare.
-- Adaugă fișiere audio de pe PC, fluxuri HTTP(S) sau liste PLS, M3U și M3U8. Importul listelor de adrese nu garantează suport pentru fluxuri HLS segmentate.
-- Salvează playlistul pentru a păstra posturile online. Fișierele locale se selectează din nou la repornire.
-- În Setări poți schimba tema și completa linkurile de contact. Aceste date rămân în profilul local.
-
-## Egalizatoare și CORS
-
-Cele două vizualizări cu câte 40 de bare folosesc aceeași analiză Web Audio a semnalului. Ele nu modifică frecvențele redate. Animația se oprește la pauză și la oprire. Unele servere externe permit redarea, dar blochează analiza prin politica CORS. Aplicația încearcă atunci redarea directă, iar barele pot rămâne inactive. Posturile integrate folosesc un releu local limitat la cele două adrese.
+- Alege postul și apasă Redare. Reconectarea progresivă se oprește la comanda manuală de oprire.
+- În playlist poți importa PLS, M3U și M3U8, adăuga adrese HTTP(S) și fișiere locale. Marcarea favoritelor este disponibilă în meniul ⋯. Fluxurile HTTP externe nu oferă protecție TLS. Compatibilitatea HLS depinde de flux.
+- Playlistul se salvează automat. Căile locale sunt referințe. Dacă muți sau redenumești un fișier, adaugă-l din nou. Fișierele fără o cale compatibilă sunt temporare.
+- În Setări poți schimba tema, scalarea, pornirea, minimizarea, notificările și osciloscopul. Cele 40 de bare din antet indică semnalul audio. Unele servere externe permit doar redarea fără analiză.
+- Temporizatorul poate opri redarea sau închide aplicația după 1–1440 de minute. Folosește meniul pictogramei pentru ieșire completă.
+- Actualizările stabile se verifică manual sau automat la pornire și la 24 de ore. Aplicația deschide pagina oficială, fără instalare automată.
+- Setări → Copii de siguranță și diagnostic permite exportul și restaurarea JSON. Copiile conțin contacte, adrese și căi locale în clar. Păstrează-le private și folosește doar copii proprii. Nu includ conținutul audio sau istoricul melodiilor.
 
 ## Dezvoltare
 
-Folosește Node.js LTS 22 sau mai recent și npm pe Windows x64. Din directorul proiectului rulează comenzile următoare.
+Windows x64, Node.js 26 LTS, npm 11, Electron 45.7.0 și electron-builder 26.18.0. Din directorul surselor rulează:
 
 ```powershell
 npm ci
 npm test
-npm start
 npm run build
 ```
 
-Kitul NSIS se generează în dist. Compilarea locală nu publică automat fișiere.
+Alternativ, rulează Build-Windows.cmd. Compilarea generează kitul NSIS în dist cu publicarea dezactivată. Pentru o distribuție Electron deja verificată și extrasă într-un director curat, comanda este `npm run build -- --config.electronDist=C:\cale\Electron45`. Arhiva oficială Electron 45.7.0 win32-x64 are SHA-256 911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82.
+
+Folosește un cont sau un mediu de test separat pentru verificarea instalării. Executabilul stabil folosește profilul real al utilizatorului.

@@ -8,7 +8,13 @@ window.meter=(()=>{
   return bar
  })
  const bars=populate(view)
- const small=populate(document.querySelector('.wave'))
+ let enabled=true,current,nextFrame=0
+ function refresh(){
+   if(active)reset(active.media)
+   view.style.visibility=enabled?'visible':'hidden'
+   if(current&&enabled&&!document.hidden)begin(current)
+ }
+ document.addEventListener('visibilitychange',refresh)
  const graphs=new WeakMap(), levels=new Float32Array(40)
  let ctx,active,frame,last
  function resume(){
@@ -32,13 +38,16 @@ window.meter=(()=>{
   active=null
   levels.fill(0)
   for(const bar of bars)bar.style.transform='scaleY(0)'
-  for(const bar of small)bar.style.transform='scaleY(0)'
+
   view.dataset.state='idle'
  }
  function draw(now){
   if(!active)return
   const {media,analyser,data}=active
   if(media.paused||media.ended||media.error)return reset(media)
+  if(now+0.6<nextFrame){frame=requestAnimationFrame(draw);return}
+  nextFrame+=1000/30
+  if(nextFrame<now-16)nextFrame=now+1000/30
   const dt=Math.max(1,Math.min(80,now-last))
   last=now
   analyser.getByteFrequencyData(data)
@@ -54,13 +63,16 @@ window.meter=(()=>{
    for(let j=lo;j<hi;j++)sum+=data[j]**2
    const target=Math.min(1,Math.sqrt(sum/Math.max(1,hi-lo))/255*(.95+i*.012))
    levels[i]+=(target-levels[i])*(1-Math.exp(-dt/(target>levels[i]?24:260)))
-   small[i].style.transform=bars[i].style.transform='scaleY('+levels[i].toFixed(4)+')'
+   bars[i].style.transform='scaleY('+levels[i].toFixed(4)+')'
   }
 
   frame=requestAnimationFrame(draw)
  }
  function begin(media){
   if(media.paused||media.error||media.ended)return
+  current=media
+  if(!enabled||document.hidden)return
+  nextFrame=performance.now()
   if(active)reset(active.media)
   if(!ctx||media.directOnly){view.dataset.state='unavailable';return}
   let stream
@@ -89,6 +101,7 @@ window.meter=(()=>{
    media.addEventListener(event,()=>{
     if(event==='pause'&&!media.paused)return
     if((event==='emptied'||event==='abort')&&media.readyState>0)return
+    if(current===media)current=null
     reset(media)
    })
   }
@@ -116,5 +129,5 @@ window.meter=(()=>{
    await media.play()
   }finally{if(current())media.tryCors=false}
  }
- return {watch,prepare,play,resume}
+ return {watch,prepare,play,resume,enable(value){enabled=value;refresh()}}
 })()

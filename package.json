@@ -1,14 +1,12 @@
 {
   "name": "radio-mistik-sound",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
     "build": "electron-builder --win nsis --publish never",
-    "test": "node test-playlist.cjs && node test-links.cjs && node test-playback.cjs && node test-meter.cjs"
+    "test": "node test-playlist.cjs && node test-links.cjs && node test-playback.cjs && node test-meter.cjs && node test-stable.cjs"
   },
   "devDependencies": {
-    "electron": "39.8.10",
     "electron-builder": "26.18.0"
   },
   "build": {
@@ -25,7 +23,8 @@
       "runAfterFinish": true,
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico",
-      "installerHeaderIcon": "icon.ico"
+      "installerHeaderIcon": "icon.ico",
+      "deleteAppDataOnUninstall": false
     },
     "files": [
       "main.js",
@@ -76,9 +75,14 @@
       "contact-store.js",
       "day-header.svg",
       "playback.js",
-      "meter.js"
+      "meter.js",
+      "runtime.js",
+      "settings.js",
+      "recovery.js",
+      "policy.js"
     ],
-    "artifactName": "Radio Mistik Sound Setup ${version}.${ext}"
+    "artifactName": "Radio Mistik Sound Setup ${version}.${ext}",
+    "electronVersion": "45.7.0"
   },
   "description": "Radio Mistik Sound Desktop",
   "author": "Radio Mistik Sound"
