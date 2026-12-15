@@ -1,0 +1,28 @@
+﻿const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os')
+const store=require('./contact-store.js')
+const {defaults,clean,target}=require('./links.js')
+const folder=fs.mkdtempSync(path.join(os.tmpdir(),'rc7-contact-'))
+const urls=[],launch=u=>urls.push(u)
+;(async()=>{
+ const initial=store(folder,launch)
+ assert.deepEqual(initial.read(),defaults)
+ for(const k of ['facebook','whatsapp','email'])assert.equal(await initial.open(k),false)
+ const input={facebook:'https://www.facebook.com/example',whatsapp:'+40 (700) 000 000',email:'test+radio@example.org',site:'https://example.org'}
+ initial.save(input)
+ const next=store(folder,launch)
+ assert.deepEqual(next.read(),clean(input))
+ for(const k of Object.keys(input))await next.open(k)
+ assert.deepEqual(urls,[input.facebook,'https://wa.me/40700000000','mailto:test+radio@example.org','https://example.org/'])
+ await next.open('site','https://radio-mistik-sound.ro/')
+ assert.deepEqual(next.read(),clean(input))
+ for(const [k,v] of [['site','file:///c:/'],['site','javascript:alert(1)'],['facebook','https://facebook.com.invalid/test'],['email','a@example.org?cc=test'],['whatsapp','07abc']]){
+  assert.throws(()=>next.save({...input,[k]:v}))
+  await assert.rejects(next.open(k,v))
+ }
+ assert.deepEqual(next.read(),clean(input))
+ await assert.rejects(next.open('constructor'))
+ assert.equal(target('chat',{}),'https://moderator-radio.chatango.com/')
+ next.save({...defaults,site:''})
+ assert.equal(await next.open('site'),false)
+ console.log('OK: save, restart, clear, test without save, validation, four destinations')
+})().finally(()=>{fs.rmSync(path.join(folder,'contact-links.json'),{force:true});fs.rmdirSync(folder)})

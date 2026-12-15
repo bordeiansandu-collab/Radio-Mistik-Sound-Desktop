@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="166" viewBox="0 0 1670 166">
+<defs>
+ <linearGradient id="o" x2="0" y2="1"><stop stop-color="#ffb528"/><stop offset="1" stop-color="#d56603"/></linearGradient>
+ <linearGradient id="p" x2="0" y2="1"><stop stop-color="#126882"/><stop offset="1" stop-color="#063e54"/></linearGradient>
+ <linearGradient id="pulse" gradientUnits="userSpaceOnUse" x1="615" x2="1335"><stop stop-color="#96dbef"/><stop offset=".32" stop-color="#0087ac"/><stop offset=".49" stop-color="#086a83"/><stop offset=".56" stop-color="#f88a07"/><stop offset=".79" stop-color="#ffb520"/><stop offset="1" stop-color="#fedb8b"/></linearGradient>
+ <linearGradient id="metal" x2="1" y2=".3"><stop stop-color="#a7d6e5"/><stop offset=".32" stop-color="white"/><stop offset="1" stop-color="#d4ecf7"/></linearGradient>
+ <g id="ear"><rect x="-12" y="-19" width="20" height="40" rx="9" fill="url(#o)"/><rect x="-4" y="-25" width="18" height="50" rx="8" fill="url(#p)"/><path d="M4 -16v27" stroke="#55adc7" stroke-width="3" stroke-linecap="round"/></g>
+<linearGradient id="sky" x2="1" y2="0"><stop stop-color="#fff"/><stop offset=".44" stop-color="#f6fcff"/><stop offset=".8" stop-color="#e1f5ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#ffdf91"/><stop offset="1" stop-color="#fff3cd" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h1670v166H0z"/>
+<ellipse cx="1450" cy="88" rx="157" ry="130" fill="url(#sun)"/>
+<path fill="#d8effa" opacity=".8" d="M0 74q88 117 390 71t370 7q-190-8-460 14H0Z"/>
+<path fill="none" stroke="#9cdaf0" stroke-width="2" d="M0 112q190 91 436 32t405 7" opacity=".55"/>
+<path fill="#fff" opacity=".82" d="M820 166Q1050 86 1220 138T1670 74v92Z"/>
+<path d="M1000 151Q1110 123 1260 143T1670 62" fill="none" stroke="#ffc359" stroke-width="2" opacity=".7"/>
+<g transform="translate(-18 2) scale(.98)">
+<g fill="none" stroke-linecap="round">
+ <path d="M65 105V83a62 62 0 1 1 124 0v22" stroke="url(#p)" stroke-width="11"/>
+ <path d="M78 57a54 54 0 0 1 98 0" stroke="#ffa219" stroke-width="5"/>
+ <path d="M58 90v-9M196 90v-9" stroke="#ec8c07" stroke-width="6"/>
+ <path d="M92 101h70M98 95v12m9-23v34m10-48v63m10-46v28m10-36v44m10-30v16m9-12v8" stroke="#0785a7" stroke-width="4"/>
+ <path d="M117 70v63m20-54v44" stroke="#f89a0d" stroke-width="5"/>
+</g>
+<use href="#ear" transform="translate(73 111) rotate(-17)"/><use href="#ear" transform="translate(181 111) scale(-1 1) rotate(-17)"/>
+<g font-family="Arial, sans-serif" font-weight="900" font-style="italic" letter-spacing="-2" fill="url(#p)">
+ <text x="218" y="58" font-size="54" stroke="#0b5369" stroke-width="1.5">RADIO</text>
+ <text x="215" y="108" textLength="166" lengthAdjust="spacingAndGlyphs" font-size="52" stroke="#0b5369" stroke-width="1.5">MISTIK</text>
+ <text x="401" y="108" textLength="182" lengthAdjust="spacingAndGlyphs" font-size="52" fill="url(#o)" stroke="#ea8809" stroke-width="1.5">SOUND</text>
+</g>
+<text x="412" y="149" font-family="Segoe Script, cursive" font-weight="bold" font-style="italic" font-size="39" fill="#14637c">Relax</text>
+</g><text x="990" textLength="660" lengthAdjust="spacingAndGlyphs" y="54" text-anchor="middle" font-family="Segoe UI,Arial" font-size="32" font-style="italic" font-weight="600" fill="#155269">O singură frecvență, o mie și una de stări!</text>
+<g fill="none" stroke="url(#pulse)">
+ <path d="M600 113C720 67 765 151 905 118S1080 87 1180 117 1270 113 1350 109" opacity=".23" stroke-width="2.5"/>
+ <path d="M600 113Q720 155 850 111T1100 110 1350 109" opacity=".18" stroke-width="4"/>
+</g>
+<g stroke-width="3.6" stroke-linecap="round" stroke="url(#pulse)"><path d="M620 98v14"/><path d="M626 96v18"/><path d="M632 93v24"/><path d="M638 99v12"/><path d="M644 90v30"/><path d="M650 91v28"/><path d="M656 93v24"/><path d="M662 85v40"/><path d="M668 93v24"/><path d="M674 85v40"/><path d="M680 83v44"/><path d="M686 93v24"/><path d="M692 79v52"/><path d="M698 85v40"/><path d="M704 84v42"/><path d="M710 75v60"/><path d="M716 92v26"/><path d="M722 75v60"/><path d="M728 77v56"/><path d="M734 86v38"/><path d="M740 69v72"/><path d="M746 85v40"/><path d="M752 80v50"/><path d="M758 78v54"/><path d="M764 95v20"/><path d="M770 82v46"/><path d="M776 88v34"/><path d="M782 92v26"/><path d="M788 88v34"/><path d="M794 97v16"/><path d="M800 94v22"/><path d="M806 92v26"/><path d="M812 96v18"/><path d="M818 87v36"/><path d="M824 92v26"/><path d="M830 88v34"/><path d="M836 83v44"/><path d="M842 96v18"/><path d="M848 80v50"/><path d="M854 83v44"/><path d="M860 86v38"/><path d="M866 74v62"/><path d="M872 87v36"/><path d="M878 76v58"/><path d="M884 73v64"/><path d="M890 88v34"/><path d="M896 67v76"/><path d="M902 77v56"/><path d="M908 75v60"/><path d="M914 63v84"/><path d="M920 87v36"/><path d="M926 67v76"/><path d="M932 73v64"/><path d="M938 85v40"/><path d="M944 72v66"/><path d="M950 87v36"/><path d="M956 82v46"/><path d="M962 81v48"/><path d="M968 96v18"/><path d="M974 86v38"/><path d="M980 92v26"/><path d="M986 94v22"/><path d="M992 90v30"/><path d="M998 98v14"/><path d="M1004 93v24"/><path d="M1010 94v22"/><path d="M1016 98v14"/><path d="M1022 94v22"/><path d="M1028 98v14"/><path d="M1034 97v16"/><path d="M1040 97v16"/><path d="M1046 101v8"/><path d="M1052 94v22"/><path d="M1058 95v20"/><path d="M1064 96v18"/><path d="M1070 91v28"/><path d="M1076 96v18"/><path d="M1082 90v30"/><path d="M1088 89v32"/><path d="M1094 96v18"/><path d="M1100 85v40"/><path d="M1106 90v30"/><path d="M1112 88v34"/><path d="M1118 82v46"/><path d="M1124 94v22"/><path d="M1130 80v50"/><path d="M1136 82v46"/><path d="M1142 88v34"/><path d="M1148 74v62"/><path d="M1154 86v38"/><path d="M1160 77v56"/><path d="M1166 75v60"/><path d="M1172 92v26"/><path d="M1178 76v58"/><path d="M1184 84v42"/><path d="M1190 86v38"/><path d="M1196 79v52"/><path d="M1202 93v24"/><path d="M1208 84v42"/><path d="M1214 86v38"/><path d="M1220 94v22"/><path d="M1226 85v40"/><path d="M1232 92v26"/><path d="M1238 90v30"/><path d="M1244 87v36"/><path d="M1250 98v14"/><path d="M1256 88v34"/><path d="M1262 92v26"/><path d="M1268 94v22"/><path d="M1274 89v32"/><path d="M1280 97v16"/><path d="M1286 92v26"/><path d="M1292 93v24"/><path d="M1298 98v14"/><path d="M1304 93v24"/><path d="M1310 97v16"/><path d="M1316 97v16"/><path d="M1322 96v18"/><path d="M1328 101v8"/><path d="M1334 97v16"/><path d="M1340 99v12"/></g>
+<g transform="translate(1445 83) rotate(12)" stroke-linejoin="round" stroke-linecap="round">
+ <circle r="73" fill="#ffffff" stroke="#ace1f1" stroke-width="3"/>
+ <path d="M-59 32a66 66 0 0 1 97-86" stroke="#ffac1d" stroke-width="5" fill="none"/>
+ <path d="M0 39v24m-26 0h52M-44 -5V2a44 44 0 1 0 88 0V-5" fill="none" stroke="#10556e" stroke-width="8"/>
+ <rect x="-31" y="-60" width="62" height="94" rx="29" stroke="#0a526d" stroke-width="5" fill="url(#metal)"/>
+ <path d="M-25 -37h15m-18 12h18m-18 12h18M10-37h15M10-25h18M10-13h18" stroke="#0d607b" stroke-width="5"/>
+ <path d="M-27 0h54" stroke="#f7a20b" stroke-width="7"/>
+ <path d="M-14 11v4M0 11v9M14 11v4" stroke="#136681" stroke-width="5"/>
+</g>
+</svg>

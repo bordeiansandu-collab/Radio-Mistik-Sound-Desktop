@@ -1,0 +1,10 @@
+﻿Radio Mistik Sound Desktop 1.1.1
+Referința Design-RC7.webp este inclusă ca design.webp. Interfața folosește porțiuni din grafica originală și controale HTML.
+În Posturi radio găsești programul, istoricul, chatul și ascultătorii. Meniul ⋯ permite eliminarea și marcarea posturilor favorite. Playlistul salvat păstrează adresele online. Fișierele audio locale se aleg din nou la repornire.
+Pentru compilare într-un dosar nou folosește Node.js LTS, npm și Build-Windows.cmd. Pentru testul automat rulează npm test cu Node.js 22 sau mai recent. Compilarea NSIS nu publică nimic.
+Kit nesemnat. Instalarea poate actualiza versiunea deja instalată cu același identificator.
+
+În Setări → Linkuri și date de contact, completează doar valorile cunoscute. Selectează câmpul și apasă „Testează linkul” pentru a verifica o valoare înainte de salvare. „Anulează” renunță la modificările nesalvate ale secțiunii. Pentru a elimina o destinație, golește câmpul și salvează.
+Facebook deschide pagina configurată, WhatsApp folosește un număr internațional, Scrie-ne deschide aplicația de e-mail, iar sigla deschide site-ul. În Despre noi rămân grupul WhatsApp și formularul oficial.
+Windows păstrează contact-links.json în profilul Electron userData, separat de instalare. Actualizările cu același profil păstrează datele. Previzualizarea Chrome folosește stocare separată.
+

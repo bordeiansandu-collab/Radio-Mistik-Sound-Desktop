@@ -1,0 +1,20 @@
+﻿const assert=require('node:assert/strict'),fs=require('fs'),vm=require('node:vm')
+const dom={playbackLabel:{},current:{}}
+const display=vm.runInNewContext(fs.readFileSync('playback.js','utf8')+'\nplayback',{document:{getElementById:k=>dom[k]}})
+const radio=new EventTarget(),list=new EventTarget()
+function check(label,title=''){assert.equal(dom.playbackLabel.textContent,label);assert.equal(dom.current.textContent,title)}
+function fire(el,name){el.dispatchEvent(new Event(name))}
+display.watch('radio',radio,()=>'Sound')
+display.watch('playlist',list,()=>'A.mp3')
+check('Redare oprită')
+display.state('radio','Conectare…');check('Conectare…')
+fire(radio,'playing');check('Acum asculți:','Sound')
+fire(radio,'waiting');check('Se încarcă…')
+fire(radio,'playing');check('Acum asculți:','Sound')
+display.state('radio','Redare oprită');check('Redare oprită')
+fire(list,'playing');check('Acum asculți:','A.mp3')
+fire(radio,'ended');display.state('radio','Oprit');check('Acum asculți:','A.mp3')
+list.paused=true;list.src='blob:music';fire(list,'pause');check('Pauză')
+list.paused=false;fire(list,'playing');fire(list,'error');check('Redare indisponibilă')
+fire(list,'playing');fire(list,'ended');check('Redare oprită')
+console.log('OK: idle, connecting, playing, waiting, stop, source change, pause, failure, end')
