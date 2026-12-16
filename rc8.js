@@ -1,6 +1,6 @@
 (()=>{
 const el=id=>document.getElementById(id)
-for(const slider of [el('volume'),el('plVolume')]){
+for(const slider of [el('plVolume')]){
  const paint=()=>slider.style.setProperty('--level',slider.value+'%')
  slider.addEventListener('input',paint);paint()
 }

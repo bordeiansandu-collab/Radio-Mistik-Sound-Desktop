@@ -20,8 +20,8 @@
      $(id).checked=prefs[id]
      $(id).onchange=()=>api.setPrefs({[id]:$(id).checked}).catch(()=>say('Preferința nu a fost salvată.'))
    }
-   if(!localStorage.migration112){
-     api.migration(collect()).then(()=>{localStorage.migration112='1';snapshot()})
+   if(!localStorage.migration113){
+     api.migration(collect()).then(()=>{localStorage.migration113='1';snapshot()})
        .catch(()=>say('Copia inițială nu a putut fi creată. Datele existente au fost păstrate.'))
    }else snapshot()
  }).catch(()=>say('Preferințele nu pot fi citite.'))
@@ -40,7 +40,7 @@
    try{
      const restored=await api.backup('restore',before)
      if(!restored)return
-     stop();window.stopPersonal()
+     stop()
      try{
        for(const k of keys)localStorage.removeItem(k)
        for(const [k,v] of Object.entries(restored))localStorage.setItem(k,v)
@@ -64,7 +64,7 @@
    deadline=await api.timer(m,action);localStorage.minutes=m;localStorage.timerAction=action;tick()
  }
  $('timerCancel').onclick=async()=>{deadline=await api.timer(0,'stop');tick()}
- api.onExpired(()=>{deadline=0;stop();window.stopPersonal();tick()})
+ api.onExpired(()=>{deadline=0;stop();tick()})
  api.deadline().then(t=>{deadline=t;tick()})
  setInterval(()=>{if(deadline&&$('prefs').open)tick()},1000)
  $('settings').addEventListener('click',tick)

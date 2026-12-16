@@ -2,7 +2,6 @@ const {app,BrowserWindow,Tray,Menu,ipcMain,shell,screen,dialog,Notification}=req
 const path=require('path');const fs=require('node:fs');
 const {pathToFileURL}=require('node:url')
 const {setup,atomic}=require('./runtime')
-// Same userData and sessionData as the 1.1.1 packaged application.
 const profile=app.getPath('userData')
 app.setAppUserModelId('ro.mistik.radio.desktop')
 const trusted=e=>win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===pathToFileURL(path.join(__dirname,'index.html')).href
@@ -33,8 +32,8 @@ function log(message){try{const f=path.join(app.getPath('userData'),'diagnostic.
 
 const http=require('node:http');const {randomBytes}=require('node:crypto');const {Readable}=require('node:stream');const {pipeline}=require('node:stream/promises');
 const token=randomBytes(24).toString('hex');const streams={sound:'https://radio-s.go.ro/listen/mistik_sound_radio/radio.mp3',popular:'https://radio-s.go.ro:2443/listen/mistik_sound_party/radio.mp3'};
-const server=http.createServer(async(req,res)=>{const key=Object.keys(streams).find(k=>req.url==='/'+token+'/'+k);if(req.method!=='GET'||!key){res.writeHead(404).end();return}const abort=new AbortController();res.on('close',()=>abort.abort());try{const upstream=await fetch(streams[key],{signal:abort.signal,redirect:'error'});if(!upstream.ok||!upstream.body)throw Error('Stream');res.writeHead(200,{'Content-Type':'audio/mpeg','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});await pipeline(Readable.fromWeb(upstream.body),res)}catch{if(!res.headersSent)res.writeHead(502);res.end()}});
-const listening=new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve(server.address().port))});handle('stream',async(_,key)=>{if(!Object.hasOwn(streams,key))throw Error('Post invalid');return 'http://127.0.0.1:'+(await listening)+'/'+token+'/'+key});app.on('will-quit',()=>{server.closeAllConnections();server.close()}); let win,tray,quit=false;
+const server=http.createServer(async(req,res)=>{const key=Object.keys(streams).find(k=>req.url==='/'+token+'/'+k);if(!key)return online(req,res);if(req.method!=='GET'){res.writeHead(404).end();return}const abort=new AbortController();res.on('close',()=>abort.abort());try{const upstream=await fetch(streams[key],{signal:abort.signal,redirect:'error'});if(!upstream.ok||!upstream.body)throw Error('Stream');res.writeHead(200,{'Content-Type':'audio/mpeg','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});await pipeline(Readable.fromWeb(upstream.body),res)}catch{if(!res.headersSent)res.writeHead(502);res.end()}});
+const listening=new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve(server.address().port))});const online=require('./online')(handle,listening);handle('tags',(_,url)=>require('./metadata').tags(url));handle('stream',async(_,key)=>{if(!Object.hasOwn(streams,key))throw Error('Post invalid');return 'http://127.0.0.1:'+(await listening)+'/'+token+'/'+key});app.on('will-quit',()=>{server.closeAllConnections();server.close()}); let win,tray,quit=false;
 if(!app.requestSingleInstanceLock()){app.exit(0)}else{app.on("second-instance",()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus()}})}
 app.whenReady().then(()=>{const saved=readState()||{};prefs.closeToTray=saved.closeToTray!==false
  ;for(const k of ['minTray','startHidden'])prefs[k]=saved[k]===true
@@ -51,7 +50,7 @@ app.whenReady().then(()=>{const saved=readState()||{};prefs.closeToTray=saved.cl
  const b=win.getBounds(),w=screen.getDisplayMatching(b).workArea
  win.setMinimumSize(Math.min(w.width,850),Math.min(w.height,560))
  win.setBounds({width:Math.min(w.width,b.width),height:Math.min(w.height,b.height),x:Math.max(w.x,Math.min(b.x,w.x+w.width-b.width)),y:Math.max(w.y,Math.min(b.y,w.y+w.height-b.height))})})
- for(const ev of ['resize','move','maximize','unmaximize'])win.on(ev,()=>{savedBounds=win.getNormalBounds();clearTimeout(saveTimer);saveTimer=setTimeout(saveState,350)});win.loadFile(path.join(__dirname,'index.html')).catch(e=>{log(e.message);dialog.showErrorBox('Radio Mistik Sound','Interfața nu a putut fi încărcată.')});win.webContents.on('render-process-gone',(_,details)=>{log('Renderer: '+details.reason);dialog.showErrorBox('Radio Mistik Sound','Interfața s-a oprit. Repornește aplicația.')}); win.webContents.setWindowOpenHandler(()=>({action:'deny'})); win.webContents.on('will-navigate',e=>e.preventDefault()); win.on('close',e=>{saveState();if(!quit&&prefs.closeToTray){e.preventDefault();win.hide()}else if(!quit){quit=true;app.quit()}}); tray=new Tray(path.join(__dirname,'icon.ico')); tray.setToolTip('Radio Mistik Sound'); tray.setContextMenu(Menu.buildFromTemplate([{label:'Deschide',click:showWindow},... [['Redare / Oprire','play'],['Radio Mistik Sound','sound'],['Radio Mistik Popular','popular'],['Sunet pornit / oprit','mute']].map(([label,key])=>({label,click:()=>win.webContents.send('tray-action',key)})),{label:'Ieșire',click:()=>{quit=true;app.quit()}}])); tray.on('double-click',showWindow);});
+ for(const ev of ['resize','move','maximize','unmaximize'])win.on(ev,()=>{savedBounds=win.getNormalBounds();clearTimeout(saveTimer);saveTimer=setTimeout(saveState,350)});win.loadFile(path.join(__dirname,'index.html')).catch(e=>{log(e.message);dialog.showErrorBox('Radio Mistik Sound','Interfața nu a putut fi încărcată.')});win.webContents.on('render-process-gone',(_,details)=>{log('Renderer: '+details.reason);dialog.showErrorBox('Radio Mistik Sound','Interfața s-a oprit. Repornește aplicația.')}); win.webContents.setWindowOpenHandler(()=>({action:'deny'})); win.webContents.on('will-navigate',e=>e.preventDefault()); win.on('close',e=>{saveState();if(!quit&&prefs.closeToTray){e.preventDefault();win.hide()}else if(!quit){quit=true;app.quit()}}); tray=new Tray(path.join(__dirname,'icon.ico')); tray.setToolTip('Radio Mistik Sound'); tray.setContextMenu(Menu.buildFromTemplate([{label:'Deschide',click:showWindow},... [['Redare / Pauză','play'],['Radio Mistik Sound','sound'],['Radio Mistik Popular','popular'],['Sunet pornit / oprit','mute']].map(([label,key])=>({label,click:()=>win.webContents.send('tray-action',key)})),{label:'Ieșire',click:()=>{quit=true;app.quit()}}])); tray.on('double-click',showWindow);});
 app.on('before-quit',()=>{quit=true});
 const contacts=require('./contact-store.js')(app.getPath('userData'),url=>shell.openExternal(url))
 for(const [channel,method] of [['contacts-read','read'],['contacts-save','save'],['external','open']]){
@@ -89,7 +88,7 @@ handle('report-error',(e,v)=>{if(trusted(e))log(v)});
 handle('notify-track',(e,v)=>{if(trusted(e)&&typeof v==='string'&&Notification.isSupported())new Notification({title:'Radio Mistik Sound',body:v.slice(0,200)}).show()});
 setup({handle,window:()=>win,prefs,saveState,contacts,log})
 handle('migration-backup',(_,storage)=>{
- const file=path.join(profile,'inainte-de-1.1.2.json')
+ const file=path.join(profile,'inainte-de-1.1.3.json')
  if(fs.existsSync(file))return true
  const backup=require('./policy').validate({schema:1,storage,prefs,contacts:contacts.read()})
  atomic(file,JSON.stringify(backup,null,2))

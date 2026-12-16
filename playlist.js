@@ -1,5 +1,5 @@
 (()=>{
-const player=new Audio();window.meter?.watch(player);let requestId=0;let items=[],index=-1,shuffle=false,repeat=false;const el=id=>document.getElementById(id);const msg=t=>el('plStatus').textContent=t;
+let items=[],index=-1,shuffle=false,repeat=false;const el=id=>document.getElementById(id);const msg=t=>el('plStatus').textContent=t;
 function persist(){
  try{
    localStorage.personalPlaylist=JSON.stringify(items.filter(x=>!x.url.startsWith('blob:')).map(({name,url,favorite})=>({name,url,favorite:!!favorite})))
@@ -10,8 +10,6 @@ function persist(){
 try{
  items=JSON.parse(localStorage.personalPlaylist||'[]').filter(x=>typeof x?.name==='string'&&typeof x.url==='string'&&/^(https?:\/\/|file:\/\/\/[a-z]:\/)/i.test(x.url))
 }catch{msg('Playlist deteriorat. Verifică ultima copie.')}
-let requested=false
-const retryList=window.recovery?.(player,()=>requested&&isRadio(items[index]||{}),()=>play(index,true),msg)
 let favoritesOnly=false
 const isRadio=x=>/^https?:/i.test(x.url)
 const visible=x=>!favoritesOnly||(isRadio(x)&&x.favorite)
@@ -46,31 +44,28 @@ d.onclick=()=>{
  el('removeItem').onclick=()=>{box.close();remove()}
  box.showModal()
 }
-li.append(b,duration,d);return li}).filter((_,i)=>visible(items[i])))}
+li.append(b,duration,d);return li}).filter((_,i)=>visible(items[i])));controls()}
 el('all').onclick=()=>filter(false)
 el('favorites').onclick=()=>filter(true)
 function filter(f){favoritesOnly=f;el('all').classList.toggle('selected',!f);el('favorites').classList.toggle('selected',f);render()}
-playback.watch('playlist',player,()=>items[index]?.name||'Playlist personal')
-player.onplaying=()=>{if(!player.paused&&items[index])msg('Acum asculți: '+items[index].name)}
-player.onwaiting=()=>{if(!player.paused)msg('Se încarcă…')}
-player.onplay=()=>{if(player.paused)return;el('plPlay').classList.toggle('is-playing',true);el('plPlay').setAttribute('aria-label','Pauză playlist')}
-function showStopped(){el('plPlay').classList.toggle('is-playing',false);el('plPlay').setAttribute('aria-label','Redare playlist')}
-function setMuted(value){player.muted=value;el('plMute').classList.toggle('muted',player.muted);el('plMute').setAttribute('aria-pressed',String(player.muted))}
 
-setMuted(localStorage.playlistMuted==='true')
-el('plMute').onclick=()=>{setMuted(!player.muted);localStorage.playlistMuted=String(player.muted)}
-player.onpause=()=>{if(player.paused)showStopped()};
-function halt(){requested=false;retryList?.reset();requestId++;player.pause();player.removeAttribute('src');player.load();showStopped();playback.state('playlist','Redare oprită');msg('Oprit');}window.stopPersonal=halt;
-async function play(i,retrying=false){const item=items[i];if(!item)return;const ticket=++requestId;stop();playback.state('playlist','Se încarcă…');index=i;render();requested=true;if(!retrying)retryList?.reset();if(player.src&&player.src!==item.url){player.pause();player.removeAttribute('src');player.load()}if(isRadio(item)&&retryList&&!retryList.begin()){player.pause();player.removeAttribute('src');player.load();return}try{if(window.meter)await window.meter.play(player,item.url,()=>ticket===requestId);else{player.src=item.url;await player.play()}}catch{if(ticket===requestId&&items[index]===item&&player.src){playback.state('playlist','Redare indisponibilă');msg('Redare indisponibilă: verifică formatul sau adresa fluxului.');if(isRadio(item))retryList?.fail()}}}
+function halt(){
+ if(activeSource.item){stop();activeSource=builtIn(station.value);syncUI();details()}
+}
+function play(i){
+ const item=items[i]
+ if(!item)return
+ index=i;render()
+ const key=Object.keys(stations).find(k=>stations[k][0]===item.url)
+ if(key){station.value=key;localStorage.station=key;renderHistory()}
+ return selectSource({...item,item,live:isRadio(item),station:key})
+}
 function next(dir=1){
  const indices=items.map((_,i)=>i).filter(i=>visible(items[i]))
  if(!indices.length)return
  const i=indices.indexOf(index)
- play(indices[shuffle?Math.floor(Math.random()*indices.length):i<0?(dir===1?0:indices.length-1):(i+dir+indices.length)%indices.length])
+ play(indices[shuffle&&!activeSource.live?Math.floor(Math.random()*indices.length):i<0?(dir===1?0:indices.length-1):(i+dir+indices.length)%indices.length])
 }
-player.onended=()=>{if(requested&&retryList&&isRadio(items[index]||{})){retryList.fail();return}showStopped();msg('Oprit');repeat?play(index):next()};player.onerror=()=>{if(player.tryCors)return;showStopped();playback.state('playlist','Redare indisponibilă');msg('Flux sau fișier incompatibil.');retryList?.fail()};const savedVolume=Number(localStorage.playlistVolume)
-el('plVolume').value=Number.isFinite(savedVolume)&&savedVolume>=0&&savedVolume<=100?savedVolume:75
-player.volume=el('plVolume').value/100;
 function add(url,name,local=false){try{const u=new URL(url);if(u.username||u.password||!(local?['file:','blob:']:['http:','https:']).includes(u.protocol))return;items.push({url:u.href,name:name||u.href})}catch{}}
 el('playlistNav').onclick=()=>{filter(false);el('playlistPanel').scrollIntoView({behavior:'smooth',block:'nearest'});el('importList').focus({preventScroll:true})};
 el('importList').onclick=()=>el('listFiles').click();el('importAudio').onclick=()=>el('audioFiles').click();el('audioFiles').onchange=e=>{
@@ -83,9 +78,52 @@ el('importList').onclick=()=>el('listFiles').click();el('importAudio').onclick=(
  filter(false)
  if(persist()&&temporary)msg('Unele fișiere au doar acces temporar.')
  e.target.value=''};
-el('listFiles').onchange=async e=>{const f=e.target.files[0];if(!f)return;const before=items.length;try{const lines=(await f.text()).split(/\r?\n/).map(x=>x.trim());if(/\.pls$/i.test(f.name)){const titles={};for(const l of lines){const m=l.match(/^Title(\d+)=(.*)$/i);if(m)titles[m[1]]=m[2]}for(const l of lines){const m=l.match(/^File(\d+)=(.*)$/i);if(m)add(m[2].trim(),titles[m[1]])}}else{let title='';for(const l of lines){if(l.startsWith('#EXTINF:'))title=l.split(',').slice(1).join(',');else if(l.trim()&&!l.startsWith('#')){add(l.trim(),title);title=''}}}filter(false);persist();msg(`${items.length-before} adrese importate. Pentru căi locale, adaugă direct fișierele audio.`)}catch{msg('Fișierul nu a putut fi citit.')}e.target.value=''};
+
+el('listFiles').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ const before=items.length
+ const base=window.radio?.localURL(file)
+ function entry(raw,label){
+  const value=raw.trim()
+  if(/^https?:\/\//i.test(value)){add(value,label);return}
+  if(!value||/^[\\/]{2}/.test(value))return
+  try{
+   const url=new URL(/^[a-z]:[\\/]/i.test(value)?'file:///'+value:value,base||undefined)
+   if(url.protocol!=='file:'||url.host||url.search||url.hash||!/^\/[a-z]:\//i.test(url.pathname))return
+   if(!/\.(mp3|wav|flac|m4a|aac|ogg|opus|oga|webm|wma|aiff|mp4)$/i.test(url.pathname))return
+   add(url.href,label||decodeURIComponent(url.pathname.split('/').pop()),true)
+  }catch{}
+ }
+ try{
+  const lines=(await file.text()).split(/\r?\n/).map(x=>x.trim())
+  if(/\.pls$/i.test(file.name)){
+   const titles={}
+   for(const l of lines){const m=l.match(/^Title(\d+)=(.*)$/i);if(m)titles[m[1]]=m[2].trim()}
+   for(const l of lines){const m=l.match(/^File(\d+)=(.*)$/i);if(m)entry(m[2],titles[m[1]])}
+  }else{
+   let title=''
+   for(const l of lines){
+    if(/^#EXTINF:/i.test(l))title=l.split(',').slice(1).join(',').trim()
+    else if(l&&!l.startsWith('#')){entry(l,title);title=''}
+   }
+  }
+  filter(false)
+  if(persist())msg((items.length-before)+' surse importate.')
+ }catch{msg('Fișierul nu a putut fi citit.')}
+ e.target.value=''
+}
 el('addRadio').onclick=()=>el('radioDialog').showModal();el('radioCancel').onclick=()=>el('radioDialog').close();el('radioForm').onsubmit=e=>{e.preventDefault();const u=el('radioUrl').value;if(/^https?:\/\//i.test(u)){add(u,el('radioName').value);filter(false);persist();el('radioDialog').close();e.target.reset()}else msg('Adresă invalidă.')};
-el('plPlay').onclick=()=>{if(!visible(items[index]||{})&&favoritesOnly){next();return}if(!player.paused||(requested&&retryList&&isRadio(items[index]||{}))){requested=false;retryList?.reset();requestId++;player.pause();playback.state('playlist','Pauză');msg('Pauză')}else if(items[index]&&isRadio(items[index]))play(index);else if(player.src){requested=true;const ticket=++requestId;stop();window.meter?.resume();player.play().catch(()=>{if(ticket!==requestId)return;playback.state('playlist','Redare indisponibilă');msg('Redare indisponibilă')})}else if(items[index]&&visible(items[index]))play(index);else next()};el('plStop').onclick=halt;el('plPrev').onclick=()=>next(-1);el('plNext').onclick=()=>next();el('plShuffle').onclick=()=>{shuffle=!shuffle;el('plShuffle').classList.toggle('selected',shuffle)};el('plRepeat').onclick=()=>{repeat=!repeat;el('plRepeat').classList.toggle('selected',repeat)};el('plVolume').oninput=e=>{player.volume=e.target.value/100;localStorage.playlistVolume=String(e.target.value)};
+el('plPrev').onclick=()=>next(-1);el('plNext').onclick=()=>next();el('plShuffle').onclick=()=>{shuffle=!shuffle;el('plShuffle').classList.toggle('selected',shuffle)};el('plRepeat').onclick=()=>{repeat=!repeat;el('plRepeat').classList.toggle('selected',repeat)};
+queueControls={
+ count:()=>items.filter(visible).length,
+ clear(){index=-1;render()},
+ ended(){repeat?play(index):next()},
+ paint(){
+  el('plRepeat').classList.toggle('selected',repeat&&!activeSource.live)
+  el('plShuffle').classList.toggle('selected',shuffle&&!activeSource.live)
+ }
+}
 el('plSave').onclick=()=>{if(persist())msg(items.some(x=>x.url.startsWith('blob:'))?'Fișierele fără cale locală rămân temporare.':'Playlist salvat automat.')}
 el('plClear').onclick=()=>{if(confirm('Ștergi playlistul personal?')){halt();for(const x of items)if(x.url.startsWith('blob:'))URL.revokeObjectURL(x.url);items=[];index=-1;localStorage.removeItem('personalPlaylist');render()}};render();
 })();

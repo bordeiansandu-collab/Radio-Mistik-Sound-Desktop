@@ -1,6 +1,6 @@
 {
   "name": "radio-mistik-sound",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "main": "main.js",
   "scripts": {
     "build": "electron-builder --win nsis --publish never",
@@ -35,6 +35,8 @@
       "logo.png",
       "icon.ico",
       "brand.png",
+      "mistik-dark.svg",
+      "mistik-light.svg",
       "microphone.png",
       "banner.png",
       "hero.png",
@@ -66,6 +68,9 @@
       "fallback-dark.png",
       "fallback-light.png",
       "playlist.js",
+      "player.js",
+      "metadata.js",
+      "online.js",
       "warm-brand.webp",
       "warm-banner.webp",
       "warm-art.png",

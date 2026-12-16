@@ -3,7 +3,7 @@ body{margin:0;background:#010d18;color:#fff;--bg:#021823;--glass:linear-gradient
 body.light{background:#e2f2fa;--bg:#f4fbff;--glass:linear-gradient(white,#cae4f2);--edge:#407494;--accent:#954300;--ink:#07273f;color:var(--ink)}
 #viewport{height:100vh;overflow:auto;display:grid;place-items:safe center}
 #dashboard{width:1670px;height:941px;position:relative;background:radial-gradient(ellipse at 30% 20%,#0585b355,transparent 45%),radial-gradient(ellipse at 90% 95%,#f7731633,transparent 34%),var(--bg);overflow:hidden}
-header,.tile,.cover{background-image:url(design.webp);background-size:1670px 941px}
+header,.tile{background-image:url(design.webp);background-size:1670px 941px}
 header{height:166px;-webkit-app-region:drag}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:var(--glass);border:2px solid var(--edge);border-radius:18px;box-shadow:inset 0 0 10px #30d9ff33,0 5px 12px #0005;font-weight:bold}
@@ -20,9 +20,22 @@ h1,#title,#artist,#info,em{font-family:'Segoe UI',sans-serif;font-weight:700;fon
 h1{left:184px;top:278px;font-size:35px}
 #info{top:326px;left:178px;font-size:27px;color:var(--accent);border:0;background:none;box-shadow:none}
 #status{font:19px 'Segoe UI';margin-left:10px}
-.cover{left:37px;top:387px;width:533px;height:225px;background-position:-37px -387px;border-radius:28px;overflow:hidden}
-#art{width:100%;height:100%;object-fit:contain;backdrop-filter:blur(32px);background:#04091677}
-#art[src="warm-art.png"],#art[src="logo.png"]{display:none}
+
+
+
+/* Center on the original 533 x 225 area. Only the image paints pixels. */
+#dashboard .cover{
+  --max-w:533px; --max-h:225px;
+  left:calc(37px + var(--max-w) / 2);
+  top:calc(400px + var(--max-h) / 2);
+  transform:translate(-50%,-50%);
+  width:max-content;height:max-content;
+  background:transparent;border:0;outline:0;box-shadow:none;
+}
+#art{display:block;width:auto;height:var(--max-h);max-width:var(--max-w);object-fit:contain;border-radius:12px}
+#art.wide-cover{width:var(--max-w);height:auto}
+
+
 #title,#artist{left:32px;width:540px;white-space:nowrap;overflow:hidden;text-align:center;top:618px;font-size:31px}
 #artist{top:659px;color:var(--accent);font-size:24px}
 .track-scroll-text{display:inline-block}.track-moving{animation:roll var(--track-duration) linear infinite}
@@ -62,7 +75,7 @@ li button:first-child:before{content:'♫';display:inline-block;width:70px;color
 dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}dialog button,dialog input,dialog textarea,dialog select{padding:8px 12px;border-radius:10px;margin:4px;background:var(--glass);background-color:var(--bg);border:1px solid var(--edge);max-width:100%}
 dialog option{background:var(--bg)}dialog label{display:block}dialog img{width:40px;vertical-align:middle;margin-right:10px}dialog h2{color:var(--accent)}dialog li{margin:5px}
 #history{max-height:210px;overflow:auto}#contactForm :is(input:not([type=checkbox]),textarea,select){width:98%}
-#viewport{padding-top:35px} body:before{content:"Radio Mistik Sound Desktop 1.1.2";position:fixed;top:0;left:0;padding:0 12px;font:14px/35px Segoe UI;right:145px;-webkit-app-region:drag} #itemName{overflow-wrap:anywhere}
+#viewport{padding-top:35px} body:before{content:"Radio Mistik Sound";position:fixed;top:0;left:0;padding:0 12px;font:14px/35px Segoe UI;right:145px;-webkit-app-region:drag} #itemName{overflow-wrap:anywhere}
 
 
 .bars{background:url(design.webp) -1344px -669px /1670px 941px;border-radius:20px}
@@ -113,7 +126,7 @@ button:focus:not(:focus-visible){outline:none}
 #plMute.muted{color:var(--accent)}
 
 #dashboard #siteLogo{left:60px;top:6px;width:525px;height:151px;background:none;border:0;box-shadow:none;-webkit-app-region:no-drag}
-#prefs{width:min(740px,94vw);padding:18px 24px;scrollbar-color:var(--edge) var(--bg)}
+#prefs{width:min(740px,94vw);padding:18px 24px}
 .prefsHead,.testRow,.linkActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .prefsHead{justify-content:space-between;margin-bottom:12px}
 .prefsHead h2,#prefs #closeTop{margin:0}
@@ -160,7 +173,7 @@ body.light{--gloss:linear-gradient(180deg,#fff,#e6f4fb 60%,#cde8f5);--rim:#75a7c
 #dashboard .panel{border-radius:30px;background:linear-gradient(150deg,#0b334333,transparent 36%,#02324822 75%,#ed812308),linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(120deg,#fbd68b,#73cde8 29%,#649eb4 70%,#ffb650) border-box}
 .light #dashboard .panel{background:linear-gradient(160deg,#fff,#edf8fd 60%,#fff9f0) padding-box,linear-gradient(125deg,#d59a50,#74accc 35%,#5896b4 80%,#ffc473) border-box;box-shadow:0 7px 20px #22496320}
 .light #dashboard{background:linear-gradient(180deg,#041c29 0 158px,#c3e3ed 266px,#e6f5fb 58%,#d1e8f4)}
-#dashboard .cover{box-shadow:var(--shadow);border-radius:26px}
+
 #dashboard .table{border-radius:18px}
 #dashboard button,#dashboard button *,dialog button,dialog button *,button:active{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 dialog button{border-radius:12px}
@@ -201,13 +214,13 @@ body.light:before{color:#18536b;font-weight:600}
 .light #dashboard #pickPopular.active svg{color:#bd5b05}
 .light #dashboard .playlistTitle svg{background:#fff4d9;color:#d87002;border:2px solid #ffc669;box-shadow:0 3px 8px #cc750a18}
 .light #dashboard .playlistTitle:after{background:linear-gradient(90deg,#ff950b,#ffd98a,transparent)}
-.light #dashboard .cover{box-shadow:0 6px 16px #1044561f;outline:2px solid #b9dbe9}
+
 .light #dashboard #info,.light #dashboard #artist{color:#b85a00}
-.light #dashboard #art{background:#eef9ffbd}
+
 .light #dashboard .table{border:2px solid #b6d8e7;background:repeating-linear-gradient(#fff 0 39px,#e6f2f8 39px 40px);box-shadow:0 3px 12px #164c6509}
 .light #dashboard .thead{background:linear-gradient(#edf9ff,#d6edf9);border-bottom:1px solid #b2d8ea;color:#0b4b62}
 .light #dashboard .table:has(#personalList:empty){background:white}
-.light #dashboard #personalList{scrollbar-color:#97c8dc #f1faff}
+
 .light #dashboard #personalList li{border-color:#d7eaf3;background:#fff;color:var(--ink)}
 .light #dashboard #personalList li:nth-child(even){background:#f2faff}
 .light #dashboard #personalList li:hover{background:#e6f6ff}
@@ -271,7 +284,7 @@ body.light:before{color:#18536b;font-weight:600}
 
 #dashboard header{background:linear-gradient(110deg,#032034,#010f1b 52%,#291b13)}
 .light #dashboard header{background:linear-gradient(110deg,#e1f6ff,#fff 52%,#fff5df)}
-#dashboard .cover{clip-path:inset(0 round 28px)}
+
 
 #meter i{background:linear-gradient(to top,var(--tone),color-mix(in srgb,var(--tone),white 16%))}
 
@@ -293,3 +306,23 @@ dialog{max-width:95vw;max-height:calc(100dvh - 52px);overflow:auto}
 @media(max-width:600px){#prefs .linkFields{grid-template-columns:1fr}}
 
 body:before{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+body{--scroll-start:#408fc5;--scroll-end:#de914f}
+body.light{--scroll-start:#277cae;--scroll-end:#c77739}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:var(--bg)}
+::-webkit-scrollbar-thumb{border-radius:8px;background:linear-gradient(var(--scroll-start),var(--scroll-end))}
+::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(90deg,var(--scroll-start),var(--scroll-end))}
+#personalList:focus-visible{outline:2px solid var(--edge);outline-offset:-2px}
+
+#dashboard #stationHeading{top:278px;left:182px;font-size:37px}
+#dashboard #info{top:334px;left:181px;max-width:385px;font-size:23px;padding:0;white-space:nowrap}
+#dashboard #status{font-size:19px}
+#dashboard #title{top:652px;font-size:32px}
+#dashboard #artist{top:704px;font-size:26px}
+#sourceLabel{position:absolute;left:38px;top:763px;width:532px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:21px;font-weight:600;opacity:.86}
+#dashboard .audio-control:disabled{opacity:.42;filter:saturate(.4);cursor:default;pointer-events:none}
+#dashboard #current{display:inline-block;vertical-align:bottom;max-width:675px;overflow:hidden;text-overflow:ellipsis}
+#dashboard #current:empty{display:none}
+#footerKind{font-style:normal}

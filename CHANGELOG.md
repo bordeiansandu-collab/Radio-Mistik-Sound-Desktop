@@ -1,4 +1,13 @@
-﻿# Istoricul modificărilor
+﻿# 1.1.3 — 16 decembrie 2026
+
+- Logo vectorial cu fundal transparent și palete Dark și Light. Schimbarea temei în timpul redării păstrează coperțile albumelor.
+
+- Player universal pentru ambele posturi, fișiere locale, liste PLS, M3U și M3U8 și adrese radio.
+- Panoul Acum asculți afișează sursa, starea, titlul, artistul și coperta disponibilă.
+- Coperta păstrează proporțiile, fără chenar. Barele de derulare se adaptează temelor Dark și Light.
+- Titlul ferestrei este Radio Mistik Sound. Versiunea apare în Setări.
+- La prima pornire, playerul preia volumul și starea de sunet ale playlistului dacă sunt salvate. În lipsa lor folosește preferințele radio.
+# Istoricul modificărilor
 
 ## 1.1.2 — 15 decembrie 2026
 
@@ -23,3 +32,4 @@
 - Memorarea temei, volumului și opțiunii de dezactivare a sunetului.
 - Corectarea mesajului de redare când niciun player nu este activ.
 - Import PLS, M3U și M3U8, redare locală și configurarea datelor de contact.
+
