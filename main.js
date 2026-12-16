@@ -11,6 +11,7 @@ function handle(channel,callback){
    return callback(e,...args)
  })
 }
+handle('audience',(_,url)=>require('./audience').audience(url))
 ipcMain.on('bootstrap',e=>{
  let data=null
  if(trusted(e)){

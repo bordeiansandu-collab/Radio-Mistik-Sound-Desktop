@@ -1,3 +1,9 @@
+# 1.1.4 — 16 decembrie 2026
+
+- Contorul de ascultători apare după „Șterge playlist” în ambele teme. Butoanele își adaptează lățimea la spațiul disponibil.
+- Pentru cele două posturi Mistik, adresele introduse manual și posturile din PLS, M3U și M3U8, aplicația caută statistici publice AzuraCast, Icecast sau SHOUTcast la schimbarea postului și apoi la fiecare 15 secunde.
+- Când statisticile lipsesc, apare „Indisponibil”. Pentru fișiere locale, contorul se ascunde.
+
 ﻿# 1.1.3 — 16 decembrie 2026
 
 - Logo vectorial cu fundal transparent și palete Dark și Light. Schimbarea temei în timpul redării păstrează coperțile albumelor.

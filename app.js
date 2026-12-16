@@ -97,7 +97,12 @@ autoCheck();setInterval(autoCheck,86400000)
 window.addEventListener('DOMContentLoaded',()=>{if($('autoPlay').checked)start()})
 $('localContact').onclick=()=>$('contactDialog').showModal();$('contactClose').onclick=()=>$('contactDialog').close();$('contactForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('contactSend');if(button.disabled)return;button.disabled=true;$('contactStatus').textContent='Se trimite mesajul…';try{const result=await window.radio.contact(Object.fromEntries(new FormData(e.target)));$('contactStatus').textContent=result.message;if(result.ok)e.target.reset()}catch{$('contactStatus').textContent='Trimiterea nu a putut fi confirmată. Verifică internetul înainte de a reîncerca.'}finally{button.disabled=false}});
 
-function setListeners(count){const valid=Number.isSafeInteger(count)&&count>=0;const el=$('listeners'),box=$('audience');const text=valid?new Intl.NumberFormat('ro-RO').format(count):'—';box.classList.toggle('has-count',valid);$('audienceState').textContent=valid?'LIVE':'—';if(el.textContent!==text){el.textContent=text;if(valid&&!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:.55,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:280});}}
+function setListeners(count){
+ const visible=activeSource.live&&wanted
+ const text=Number.isSafeInteger(count)&&count>=0?new Intl.NumberFormat('ro-RO').format(count):'Indisponibil'
+ $('audience').hidden=$('liveAudience').hidden=!visible
+ $('listeners').textContent=$('liveAudience').querySelector('b').textContent=text
+}
 
 {
  const image=document.getElementById('art')

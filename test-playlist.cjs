@@ -4,7 +4,7 @@ const localStorage={},document={getElementById:id=>nodes[id]??=element(),createE
 let audio
 class Audio{constructor(){audio??=this} async play(){this.paused=false}pause(){this.paused=true}removeAttribute(){this.src=''}load(){}}
 function boot(){
- const ctx={audio:new Audio(),playback:{state(){}},window:{radio:{localURL(){},onSong(){},track:async()=>({}),tags:async()=>({})}},document:{...document,body:element(),addEventListener(){}},Audio,localStorage,URL,station:{value:'sound'},stations:{sound:['test']},epoch:0,starting:0,wanted:false,artworkGeneration:0,lastTrack:'',defaultLogo:()=>"mistik-dark.svg",syncUI(){},setListeners(){},setTrackText(){},record(){},setInterval(){},recovery:()=>({reset(){},begin:()=>true}),$:document.getElementById,meter:{resume(){},play(a,url){a.src=url;return a.play()}}}
+ const ctx={audio:new Audio(),playback:{state(){}},window:{radio:{audience:async()=>null,localURL(){},onSong(){},track:async()=>({}),tags:async()=>({})}},document:{...document,body:element(),addEventListener(){}},Audio,localStorage,URL,station:{value:'sound'},stations:{sound:['test']},epoch:0,starting:0,wanted:false,artworkGeneration:0,lastTrack:'',defaultLogo:()=>"mistik-dark.svg",syncUI(){},setListeners(){},setTrackText(){},record(){},clearInterval(){},setInterval(){},recovery:()=>({reset(){},begin:()=>true}),$:document.getElementById,meter:{resume(){},play(a,url){a.src=url;return a.play()}}}
  vm.runInNewContext(fs.readFileSync('player.js','utf8')+';\n'+fs.readFileSync('playlist.js','utf8'),ctx)
 }
 boot()

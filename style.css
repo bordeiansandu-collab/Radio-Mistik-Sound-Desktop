@@ -68,7 +68,7 @@ li button:first-child:before{content:'♫';display:inline-block;width:70px;color
 #empty{position:absolute;top:104px;width:100%;text-align:center;opacity:.8}
 #personalList:not(:empty)+#empty{display:none}
 #plShuffle{left:769px}#plPrev{left:863px}#plNext{left:1073px}#plRepeat{left:1168px}#plStop{left:1250px;font-size:21px;width:47px;height:47px;top:668px}
-#plStatus{top:747px;left:1212px;width:411px;text-align:right;font-size:23px;height:68px;display:grid;align-content:center;overflow:auto}
+
 #footer{top:861px;left:14px;width:1644px;height:62px;text-align:left;padding:0 30px;font-size:26px;white-space:nowrap}
 #footer b,em{color:var(--accent);margin-right:12px}em{font-size:29px;display:inline-block;max-width:525px;text-overflow:ellipsis;overflow:hidden;vertical-align:middle}
 #footer span{float:right}dialog{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:20px;font-size:17px;width:min(660px,94vw);padding:24px;max-height:88vh}
@@ -87,7 +87,7 @@ dialog option{background:var(--bg)}dialog label{display:block}dialog img{width:4
 #dashboard #pickSound.active,#dashboard #pickPopular.active{background:linear-gradient(#64300a,#110c08,#512800)}
 
 #dashboard #plShuffle.selected,#dashboard #plRepeat.selected{color:#ffdf92}
-#plStatus{overflow-wrap:anywhere}
+
 
 #dashboard #plPrev,#dashboard #plNext{padding:0}
 #dashboard #volume,#dashboard #plVolume{appearance:none;background:transparent}
@@ -326,3 +326,22 @@ body.light{--scroll-start:#277cae;--scroll-end:#c77739}
 #dashboard #current{display:inline-block;vertical-align:bottom;max-width:675px;overflow:hidden;text-overflow:ellipsis}
 #dashboard #current:empty{display:none}
 #footerKind{font-style:normal}
+/* Follow the dashboard zoom and share the space left by the two labels. */
+#playlistActions{
+ position:absolute;left:633px;right:47px;top:750px;height:60px;
+ display:flex;align-items:stretch;gap:14px;white-space:nowrap;
+}
+#dashboard #playlistPanel #playlistActions button.glass{
+ position:static;flex:1 1 270px;min-width:max-content;max-width:29%;
+ height:100%;font-size:23px;gap:9px;padding:0 10px;
+}
+#dashboard #playlistActions button.glass svg{flex:none}
+#playlistActions #liveAudience{
+ flex:none;align-content:center;font:600 21px/1.1 'Arial Narrow','Segoe UI',sans-serif;
+ color:var(--accent);font-variant-numeric:tabular-nums
+}
+.light #dashboard #liveAudience{color:#984900}
+#dashboard #playlistActions #plStatus{
+ position:static;flex:1 1 auto;min-width:0;display:grid;align-content:center;
+ text-align:right;font-size:20px;white-space:normal;overflow-wrap:anywhere;overflow:auto
+}

@@ -1,10 +1,10 @@
 {
   "name": "radio-mistik-sound",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "main": "main.js",
   "scripts": {
     "build": "electron-builder --win nsis --publish never",
-    "test": "node test-playlist.cjs && node test-links.cjs && node test-playback.cjs && node test-meter.cjs && node test-stable.cjs"
+    "test": "node test-playlist.cjs && node test-links.cjs && node test-playback.cjs && node test-meter.cjs && node test-stable.cjs && node test-audience.cjs"
   },
   "devDependencies": {
     "electron-builder": "26.18.0"
@@ -28,6 +28,7 @@
     },
     "files": [
       "main.js",
+      "audience.js",
       "preload.js",
       "index.html",
       "app.js",

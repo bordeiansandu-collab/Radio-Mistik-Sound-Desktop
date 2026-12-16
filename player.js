@@ -52,7 +52,7 @@ async function metadata(){
   if(source.station){
    const t=await window.radio.track(stations[source.station][1])
    if(id!==epoch)return
-   setListeners(t.listeners)
+
    $('dj').textContent=t.dj==='Auto DJ'?'Auto DJ Mistik':t.dj
    details({...t,art:t.art||t.avatar})
    record(t)
@@ -60,10 +60,21 @@ async function metadata(){
    const result=await window.radio.tags(source.url)
    if(id===epoch)details(result)
   }
- }catch{if(id===epoch){details();setListeners(null);$('dj').textContent=''}}
+ }catch{if(id===epoch){details();$('dj').textContent=''}}
  finally{if(checkingEpoch===id)checkingEpoch=-1}
 }
+let audienceTimer
+function watchAudience(source,id){
+ if(!source.live)return
+ async function refresh(){
+  const n=await window.radio.audience(source.url).catch(()=>null)
+  if(id===epoch&&wanted&&activeSource===source)setListeners(n)
+ }
+ refresh()
+ audienceTimer=setInterval(refresh,15000)
+}
 function release(){
+ clearInterval(audienceTimer)
  ++epoch; ++starting; ++artworkGeneration
  wanted=false;lastTrack=''
  audio.pause()
@@ -92,6 +103,7 @@ async function start(reconnecting=false){
  setListeners(null);$('dj').textContent=''
  state('Conectare…');details()
  if(source.live&&!retry.begin())return
+ watchAudience(source,id)
  metadata()
  try{
   meter.resume()

@@ -1,13 +1,13 @@
-# Radio Mistik Sound Desktop 1.1.3
+# Radio Mistik Sound Desktop 1.1.4
 
 Aplicația pentru Windows 10 și 11 x64 redă Radio Mistik Sound, Radio Mistik Popular, fluxuri online și fișiere audio locale.
 
-## Instalare și actualizare de la 1.1.2
+## Instalare și actualizare de la 1.1.3
 
-1. Folosește kitul oficial [Radio Mistik Sound Setup 1.1.3.exe](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases/download/v1.1.3/Radio.Mistik.Sound.Setup.1.1.3.exe). Versiunile sunt disponibile pe [GitHub Releases](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases). Verifică sursa și compară SHA-256 cu fișierul publicat. Installerul nu are semnătură digitală și Windows poate afișa un avertisment despre editor.
-2. În 1.1.2 salvează playlistul online și închide aplicația prin **Ieșire** din meniul de lângă ceas. Dacă dorești o copie suplimentară, copiază directorul %APPDATA%\radio-mistik-sound după închidere.
+1. Folosește kitul oficial [Radio Mistik Sound Setup 1.1.4.exe](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases/download/v1.1.4/Radio.Mistik.Sound.Setup.1.1.4.exe). Versiunile sunt disponibile pe [GitHub Releases](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases). Verifică sursa și compară SHA-256 cu fișierul publicat. Installerul nu are semnătură digitală și Windows poate afișa un avertisment despre editor.
+2. În 1.1.3 salvează playlistul online și închide aplicația prin **Ieșire** din meniul de lângă ceas. Dacă dorești o copie suplimentară, copiază directorul %APPDATA%\radio-mistik-sound după închidere.
 3. Actualizează în același cont Windows, păstrând directorul de instalare. Profilul stabil rămâne același. Nu șterge datele aplicației. Profilul separat al previzualizării nu se importă automat.
-4. La prima pornire, 1.1.3 creează în profil copia inainte-de-1.1.3.json din preferințele și lista disponibile.
+4. Verifică playlistul și preferințele după repornire.
 
 ## Utilizare
 

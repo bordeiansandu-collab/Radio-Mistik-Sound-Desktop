@@ -1,7 +1,7 @@
-RADIO MISTIK SOUND DESKTOP 1.1.3
+RADIO MISTIK SOUND DESKTOP 1.1.4
 Windows 10 și 11 x64
 
 Consultă README.md pentru actualizare, utilizare, copii de siguranță și compilare.
-Salvează lista online în versiunea 1.1.2 și închide aplicația din meniul
+Salvează lista online în versiunea 1.1.3 și închide aplicația din meniul
 pictogramei de lângă ceas înainte de actualizare. Păstrează profilul stabil.
 Kitul nu este semnat digital. Verifică proveniența și suma SHA-256.
