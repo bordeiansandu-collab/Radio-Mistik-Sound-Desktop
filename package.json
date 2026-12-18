@@ -1,10 +1,10 @@
 {
   "name": "radio-mistik-sound",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "main": "main.js",
   "scripts": {
     "build": "electron-builder --win nsis --publish never",
-    "test": "node test-playlist.cjs && node test-links.cjs && node test-playback.cjs && node test-meter.cjs && node test-stable.cjs && node test-audience.cjs"
+    "test": "node test-playlist.cjs && node test-links.cjs && node test-playback.cjs && node test-meter.cjs && node test-stable.cjs && node test-audience.cjs && node test120.cjs && node test-chat.cjs && node test-revision.cjs"
   },
   "devDependencies": {
     "electron-builder": "26.18.0"
@@ -20,7 +20,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "runAfterFinish": true,
+      "runAfterFinish": false,
+      "include": "installer.nsh",
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico",
       "installerHeaderIcon": "icon.ico",
@@ -75,17 +76,17 @@
       "warm-brand.webp",
       "warm-banner.webp",
       "warm-art.png",
-      "design.webp",
+      "design.webp", "banner-dark.svg", "banner-light.svg", "README.md", "CITESTE.txt", "CHANGELOG.md",
       "rc8.js",
       "links.js",
       "contact-store.js",
       "day-header.svg",
       "playback.js",
-      "meter.js",
+      "meter.js", "equalizer.js",
       "runtime.js",
       "settings.js",
       "recovery.js",
-      "policy.js"
+      "policy.js", "personal.js", "formats.js", "services.js", "enhance.js", "rev.css"
     ],
     "artifactName": "Radio Mistik Sound Setup ${version}.${ext}",
     "electronVersion": "45.7.0"

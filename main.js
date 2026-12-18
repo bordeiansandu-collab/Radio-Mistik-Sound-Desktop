@@ -1,7 +1,8 @@
-const {app,BrowserWindow,Tray,Menu,ipcMain,shell,screen,dialog,Notification}=require('electron');
+﻿const {app,BrowserWindow,Tray,Menu,ipcMain,shell,screen,dialog,Notification}=require('electron');
 const path=require('path');const fs=require('node:fs');
 const {pathToFileURL}=require('node:url')
 const {setup,atomic}=require('./runtime')
+require('./services')(handle)
 const profile=app.getPath('userData')
 app.setAppUserModelId('ro.mistik.radio.desktop')
 const trusted=e=>win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===pathToFileURL(path.join(__dirname,'index.html')).href
@@ -27,9 +28,16 @@ ipcMain.on('bootstrap',e=>{
  e.returnValue=data
 })
 const statePath=()=>path.join(app.getPath('userData'),'window-state.json');
-function readState(){try{return JSON.parse(fs.readFileSync(statePath(),'utf8'))}catch{return {}}}
-let prefs={closeToTray:true,minTray:false,startHidden:false};let savedBounds;function saveState(){try{atomic(statePath(),JSON.stringify({...prefs,bounds:savedBounds,maximized:win?.isMaximized()||false}))}catch(e){log(e.message)}}
-function log(message){try{const f=path.join(app.getPath('userData'),'diagnostic.log');if(fs.existsSync(f)&&fs.statSync(f).size>500000)fs.writeFileSync(f,'');fs.appendFileSync(f,new Date().toISOString()+' '+String(message).slice(0,500)+'\n')}catch{}}
+function readState(){
+ for(const f of [statePath(),statePath()+'.bak'])try{const s=JSON.parse(fs.readFileSync(f,'utf8'));if(s&&typeof s==='object')return s}catch{}
+ for(const name of ['backup.json','backup-anterior.json'])try{
+  const data=require('./policy').validate(JSON.parse(fs.readFileSync(path.join(profile,name),'utf8')))
+  return {...data.prefs,...data.desktop}
+ }catch{}
+ return {}
+}
+let prefs={closeToTray:true,minTray:false,startHidden:false};let savedBounds;function saveState(){try{try{const prior=fs.readFileSync(statePath(),"utf8");JSON.parse(prior);atomic(statePath()+".bak",prior)}catch{}atomic(statePath(),JSON.stringify({...prefs,bounds:savedBounds,maximized:win?.isMaximized()||false}))}catch(e){log(e.message)}}
+function log(message){try{const f=path.join(app.getPath('userData'),'diagnostic.log');if(fs.existsSync(f)&&fs.statSync(f).size>500000)fs.writeFileSync(f,'');fs.appendFileSync(f,new Date().toISOString()+' '+String(message).replace(/(?:https?:\/\/|file:|[a-z]:[\\/])\S+/gi,'[adresă]').replace(/\S+@\S+/g,'[email]').slice(0,300)+'\n')}catch{}}
 
 const http=require('node:http');const {randomBytes}=require('node:crypto');const {Readable}=require('node:stream');const {pipeline}=require('node:stream/promises');
 const token=randomBytes(24).toString('hex');const streams={sound:'https://radio-s.go.ro/listen/mistik_sound_radio/radio.mp3',popular:'https://radio-s.go.ro:2443/listen/mistik_sound_party/radio.mp3'};
@@ -43,7 +51,7 @@ app.whenReady().then(()=>{const saved=readState()||{};prefs.closeToTray=saved.cl
  const work=valid?screen.getDisplayMatching(b).workArea:area
  const width=Math.min(work.width,Math.max(500,bounds.width)),height=Math.min(work.height,Math.max(360,bounds.height))
  const position=valid?{x:Math.min(b.x,work.x+work.width-width),y:Math.min(b.y,work.y+work.height-height)}:{}
- win=new BrowserWindow({width,height,...position,show:!prefs.startHidden,backgroundColor:'#090d20',titleBarStyle:'hidden',titleBarOverlay:{color:'#111529',symbolColor:'#ffffff',height:35},autoHideMenuBar:true,minWidth:Math.min(850,work.width),minHeight:Math.min(560,work.height),icon:path.join(__dirname,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}}); win.setMenu(null); savedBounds=win.getNormalBounds();if(saved.maximized&&!prefs.startHidden)win.maximize()
+ win=new BrowserWindow({width,height,...position,show:!prefs.startHidden,backgroundColor:'#090d20',titleBarStyle:'hidden',titleBarOverlay:{color:'#111529',symbolColor:'#ffffff',height:35},autoHideMenuBar:true,minWidth:Math.min(850,work.width),minHeight:Math.min(560,work.height),icon:path.join(__dirname,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}}); win.setMenu(null);win.webContents.on('before-input-event',(event,key)=>{if(key.type==='keyDown'&&!key.isAutoRepeat&&key.key==='F11'){event.preventDefault();win.setFullScreen(!win.isFullScreen())}}); savedBounds=win.getNormalBounds();if(saved.maximized&&!prefs.startHidden)win.maximize()
  let saveTimer
  win.on('minimize',()=>{if(prefs.minTray)win.hide()})
  function showWindow(){if(win.isMinimized())win.restore();win.show();win.focus()}
@@ -51,9 +59,15 @@ app.whenReady().then(()=>{const saved=readState()||{};prefs.closeToTray=saved.cl
  const b=win.getBounds(),w=screen.getDisplayMatching(b).workArea
  win.setMinimumSize(Math.min(w.width,850),Math.min(w.height,560))
  win.setBounds({width:Math.min(w.width,b.width),height:Math.min(w.height,b.height),x:Math.max(w.x,Math.min(b.x,w.x+w.width-b.width)),y:Math.max(w.y,Math.min(b.y,w.y+w.height-b.height))})})
- for(const ev of ['resize','move','maximize','unmaximize'])win.on(ev,()=>{savedBounds=win.getNormalBounds();clearTimeout(saveTimer);saveTimer=setTimeout(saveState,350)});win.loadFile(path.join(__dirname,'index.html')).catch(e=>{log(e.message);dialog.showErrorBox('Radio Mistik Sound','Interfața nu a putut fi încărcată.')});win.webContents.on('render-process-gone',(_,details)=>{log('Renderer: '+details.reason);dialog.showErrorBox('Radio Mistik Sound','Interfața s-a oprit. Repornește aplicația.')}); win.webContents.setWindowOpenHandler(()=>({action:'deny'})); win.webContents.on('will-navigate',e=>e.preventDefault()); win.on('close',e=>{saveState();if(!quit&&prefs.closeToTray){e.preventDefault();win.hide()}else if(!quit){quit=true;app.quit()}}); tray=new Tray(path.join(__dirname,'icon.ico')); tray.setToolTip('Radio Mistik Sound'); tray.setContextMenu(Menu.buildFromTemplate([{label:'Deschide',click:showWindow},... [['Redare / Pauză','play'],['Radio Mistik Sound','sound'],['Radio Mistik Popular','popular'],['Sunet pornit / oprit','mute']].map(([label,key])=>({label,click:()=>win.webContents.send('tray-action',key)})),{label:'Ieșire',click:()=>{quit=true;app.quit()}}])); tray.on('double-click',showWindow);});
-app.on('before-quit',()=>{quit=true});
-const contacts=require('./contact-store.js')(app.getPath('userData'),url=>shell.openExternal(url))
+ for(const ev of ['resize','move','maximize','unmaximize'])win.on(ev,()=>{savedBounds=win.getNormalBounds();clearTimeout(saveTimer);saveTimer=setTimeout(saveState,350)});win.loadFile(path.join(__dirname,'index.html')).catch(e=>{log(e.message);dialog.showErrorBox('Radio Mistik Sound','Interfața nu a putut fi încărcată.')});win.webContents.on('render-process-gone',(_,details)=>{log('Renderer: '+details.reason);dialog.showErrorBox('Radio Mistik Sound','Interfața s-a oprit. Repornește aplicația.')}); win.webContents.setWindowOpenHandler(()=>({action:'deny'})); win.webContents.on('will-navigate',e=>e.preventDefault()); win.on('close',e=>{saveState();if(!quit&&prefs.closeToTray){e.preventDefault();win.hide()}else if(!quit){quit=true;app.quit()}}); tray=new Tray(path.join(__dirname,'icon.ico')); tray.setToolTip('Radio Mistik Sound'); const updateMenu=(a,b)=>{tray.setContextMenu(Menu.buildFromTemplate([{label:'Deschide',click:showWindow},... [['Redare','resume'],['Pauză','pause'],['Stop','stop'],['Volum +','up'],['Volum −','down'],[a,'sound'],[b,'popular'],['Sunet pornit / oprit','mute']].map(([label,key])=>({label,click:()=>win.webContents.send('tray-action',key)})),{label:'Ieșire',click:()=>{quit=true;app.quit()}}]));};updateMenu('Radio Mistik Sound','Radio Mistik Popular');handle('labels',(_,a,b)=>{if([a,b].every(v=>typeof v==='string'&&v.length<=64))updateMenu(a,b)}); tray.on('double-click',showWindow);});
+app.on('before-quit',()=>{quit=true;if(win&&!win.isDestroyed()){savedBounds=win.getNormalBounds();saveState()}});
+handle('windows',(_,key,value)=>{
+ if(key==='exit'){quit=true;app.quit();return}
+ if(key==='launch'&&app.isPackaged&&typeof value==='boolean')app.setLoginItemSettings({openAtLogin:value})
+ if(key==='launch')return app.isPackaged&&app.getLoginItemSettings().openAtLogin
+})
+const contacts=require('./contact-store.js')(app.getPath('userData'),url=>shell.openExternal(url),[path.join(app.getPath('appData'),'radio-mistik-sound')])
+try{contacts.migrate()}catch{log('Migrarea contactelor a eșuat')}
 for(const [channel,method] of [['contacts-read','read'],['contacts-save','save'],['external','open']]){
  handle(channel,(event,...args)=>{
   if(!trusted(event))throw Error('Fereastră invalidă')
@@ -84,12 +98,16 @@ handle('caption-theme',(event,theme)=>{if(!win||event.sender!==win.webContents||
 handle('refresh-profile',()=>{setImmediate(()=>{if(win&&!win.isDestroyed())win.webContents.reload()})})
 handle('prefs-get',e=>trusted(e)?prefs:null);
 handle('prefs-set',(e,v)=>{if(v&&typeof v==='object'){for(const k of Object.keys(prefs))if(typeof v[k]==='boolean')prefs[k]=v[k];saveState()}});
-handle('diagnostic',async e=>{if(!trusted(e))return;const r=await dialog.showSaveDialog(win,{defaultPath:'Radio-Mistik-diagnostic.log'});if(!r.canceled){log('Export diagnostic '+app.getVersion());fs.copyFileSync(path.join(app.getPath('userData'),'diagnostic.log'),r.filePath)}});
-handle('report-error',(e,v)=>{if(trusted(e))log(v)});
+handle('diagnostic',async e=>{if(!trusted(e))return;const r=await dialog.showSaveDialog(win,{defaultPath:'Radio-Mistik-diagnostic.log'});if(!r.canceled){log('Export diagnostic '+app.getVersion());const lines=fs.readFileSync(path.join(profile,'diagnostic.log'),'utf8').split(/\r?\n/).filter(x=>/^\S+ (Diagnostic [12] · |Eroare în interfață$|Export diagnostic \d+\.\d+\.\d+$|Renderer: [a-z-]+$)/.test(x));atomic(r.filePath,lines.join('\r\n'))}});
+handle('report-error',(e,v)=>{
+ if(!trusted(e))return
+ const safe=typeof v==='string'&&/^Diagnostic [12] · (principal|rezervă) · (Accesibil|Indisponibil)( \| [12] · (principal|rezervă) · (Accesibil|Indisponibil))*$/.test(v)
+ log(safe?v:'Eroare în interfață')
+});
 handle('notify-track',(e,v)=>{if(trusted(e)&&typeof v==='string'&&Notification.isSupported())new Notification({title:'Radio Mistik Sound',body:v.slice(0,200)}).show()});
 setup({handle,window:()=>win,prefs,saveState,contacts,log})
 handle('migration-backup',(_,storage)=>{
- const file=path.join(profile,'inainte-de-1.1.3.json')
+ const file=path.join(profile,'inainte-de-1.2.0.json')
  if(fs.existsSync(file))return true
  const backup=require('./policy').validate({schema:1,storage,prefs,contacts:contacts.read()})
  atomic(file,JSON.stringify(backup,null,2))
@@ -118,3 +136,4 @@ handle('contact-submit',async(e,v)=>{
  return {ok:response.ok&&data.success===true,message:response.ok&&data.success===true?'Mesajul a fost predat serverului de e-mail. Îți mulțumim!':String(data.data?.message||'Mesajul nu a putut fi trimis.').slice(0,400)};
  }catch{return {ok:false,message:'Trimiterea nu a putut fi confirmată. Verifică conexiunea sau folosește formularul de pe site.'}}finally{contactBusy=false}
 });
+

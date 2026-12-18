@@ -1,9 +1,13 @@
 ﻿'use strict'
 function builtIn(key){
- return {station:key,live:true,name:key==='popular'?'Radio Mistik Popular':'Radio Mistik Sound',url:stations[key][0]}
+ return {station:key,logo:stations[key].config?.logo,config:stations[key].config,live:true,custom:stations[key].custom,name:stations[key].name||(key==='popular'?'Radio Mistik Popular':'Radio Mistik Sound'),url:stations[key][0]}
 }
 let activeSource=builtIn(station.value),phase='Oprit',track={},queueControls
-const retry=recovery(audio,()=>wanted&&activeSource.live,()=>start(true),state)
+const retry=recovery(audio,()=>wanted&&activeSource.live,()=>start(true),message=>{
+ if(message.startsWith('Reconectare')&&activeSource.config?.backup)backupPlaying=true
+ if(message.startsWith('Flux indisponibil'))release()
+ state(message)
+},directAudio,()=>audio)
 function controls(){
  const playing=wanted
  $('plPlay').classList.toggle('is-playing',playing)
@@ -17,10 +21,11 @@ function controls(){
 }
 function state(text){
  phase=text
+ if(typeof document.body.setAttribute==='function')document.body.setAttribute('data-state',/indisponibil|Fără conexiune/i.test(text)?'error':/LIVE|În redare/.test(text)?'on':/Conectare|Reconectare|încarcă/i.test(text)?'wait':'idle')
  document.body.classList.toggle('live',text==='● LIVE')
- $('status').textContent=text
+ $('status').textContent=text==='● LIVE'&&backupPlaying?'LIVE · rezervă':text.replace(/^● /,'')
  const playing=text==='● LIVE'||text==='În redare'
- const name=[track.artist,track.title].filter(Boolean).join(' – ')||track.stationName||$('title').textContent||activeSource.name
+ const name=[track.artist,track.title||(!activeSource.live?activeSource.name.replace(/\.[^.]+$/,''):'')].filter(Boolean).join(' – ')||track.stationName||$('title').textContent||activeSource.name
  playback.state('universal',text==='Oprit'?'Redare oprită':text,playing?name:'')
  $('current').title=playing?name:''
  controls()
@@ -28,20 +33,42 @@ function state(text){
 function details(data={}){
  const previous=track
  track=data
+ if(data.title)record(data)
  const src=activeSource
- const name=data.stationName||src.name
+ const name=src.station||src.item?src.name:data.stationName||src.name
  $('sourceKind').textContent=src.station?'Radio':src.live?'Online':'Local'
- $('sourceLabel').textContent=src.live?name:'PC · '+src.name
+ $('sourceLabel').textContent=src.live?(stations[src.station]?.name||name):'Muzica ta'
  $('sourceLabel').title=$('sourceLabel').textContent
- $('footerKind').textContent=src.live?'Radio online':'Fișier local'
+ $('liveAudience').classList?.toggle('musicMode',!src.live||!(src.station||src.item||src.url))
  setTrackText('title',data.title||(src.live?name:src.name.replace(/\.[^.]+$/,'')))
  setTrackText('artist',data.artist||'')
  if(!data.art||previous.title!==data.title||previous.artist!==data.artist||previous.art!==data.art){
    ++artworkGeneration
-   $('art').src=defaultLogo()
-   if(data.art)showArtwork([data.art],epoch)
+   if(data.art)showArtwork([data.art,src.logo].filter(Boolean),epoch)
+   else if($('art').getAttribute?.('src')!==(src.logo||defaultLogo()))$('art').src=src.logo||defaultLogo()
  }
  state(phase)
+}
+async function configuredDetails(source,t,id){
+ const c=source.config||{}
+ if(c.cover||c.avatar){
+  const img=await window.radio.service('image',t.live&&c.avatar?c.avatar:c.cover||c.avatar).catch(()=>null)
+  if(img)t.art=img
+ }
+ if(id!==epoch)return
+ details(t)
+ if(c.history&&wanted&&histories.length<5){
+  const rows=await window.radio.service('history',c.history).catch(()=>[])
+  if(id!==epoch||!wanted)return
+  const seen=new Set(histories.map(x=>x.key))
+  seen.add(trackKey([t.artist,t.title].filter(Boolean).join(' – ')))
+  for(const row of rows){
+   const label=[row.artist,row.title].filter(Boolean).join(' – '),key=trackKey(label)
+   if(!row.title||seen.has(key)||histories.length>=5)continue
+   histories.push({...row,key,label,time:'',source:source.name});seen.add(key)
+  }
+  renderHistory()
+ }
 }
 let checkingEpoch=-1
 async function metadata(){
@@ -49,31 +76,40 @@ async function metadata(){
  if(checkingEpoch===id)return
  checkingEpoch=id
  try{
-  if(source.station){
+  if(source.station&&source.config?.meta){
+   const t=await window.radio.service('meta',source.config.meta)
+   if(id!==epoch)return
+   $('dj').textContent=t.dj||''
+   await configuredDetails(source,t,id)
+  }else if(source.station&&!source.custom){
    const t=await window.radio.track(stations[source.station][1])
    if(id!==epoch)return
 
    $('dj').textContent=t.dj==='Auto DJ'?'Auto DJ Mistik':t.dj
-   details({...t,art:t.art||t.avatar})
-   record(t)
+   await configuredDetails(source,{...t,art:t.art||t.avatar},id)
+
+  }else if(source.station&&source.custom&&source.config&&(source.config.cover||source.config.avatar||source.config.history)){
+   await configuredDetails(source,{...track},id)
   }else if(!source.live){
    const result=await window.radio.tags(source.url)
-   if(id===epoch)details(result)
+   if(id===epoch)details({...result,title:result?.title||source.name.replace(/\.[^.]+$/,'')})
   }
- }catch{if(id===epoch){details();$('dj').textContent=''}}
+ }catch{if(id===epoch){details(source.live?{}:{title:source.name});$('dj').textContent=''}}
  finally{if(checkingEpoch===id)checkingEpoch=-1}
 }
 let audienceTimer
 function watchAudience(source,id){
  if(!source.live)return
  async function refresh(){
-  const n=await window.radio.audience(source.url).catch(()=>null)
+  const n=await (source.config?.audience?window.radio.service("listeners",source.config.audience):window.radio.audience(source.url)).catch(()=>null)
   if(id===epoch&&wanted&&activeSource===source)setListeners(n)
  }
  refresh()
  audienceTimer=setInterval(refresh,15000)
 }
+let backupPlaying=false,returnTimer,fadeTimer,returnAttempts=0
 function release(){
+ clearTimeout(returnTimer);clearInterval(fadeTimer)
  clearInterval(audienceTimer)
  ++epoch; ++starting; ++artworkGeneration
  wanted=false;lastTrack=''
@@ -83,20 +119,24 @@ function release(){
  audio.tryCors=false
 }
 function stop(){
+ window.stopTest?.()
+ if(typeof finishSong==="function")finishSong()
  retry.reset();release();state('Oprit');details()
  setListeners(null);$('dj').textContent=''
 }
 function selectStation(key){
- queueControls?.clear()
+ localStorage.station=key;delete localStorage.lastRadio;queueControls?.clear();window.dispatchEvent?.(new Event('playlist-saved'))
  selectSource(builtIn(key))
 }
 function selectSource(source){
+ if(typeof finishSong==="function")finishSong()
  activeSource=source
  syncUI()
  return start()
 }
 async function start(reconnecting=false){
- if(!reconnecting)retry.reset()
+ window.stopTest?.()
+ if(!reconnecting){retry.reset();backupPlaying=false;returnAttempts=0}
  release()
  const id=epoch,source=activeSource
  wanted=true
@@ -106,15 +146,18 @@ async function start(reconnecting=false){
  watchAudience(source,id)
  metadata()
  try{
+  processedAudio.muted=audio.muted
+  audio=processedAudio
   meter.resume()
-  let url=source.url
-  if(source.live&&!source.station&&window.radio.online){
+  let url=backupPlaying&&source.config?.backup||source.url
+  audio.volume=localStorage.fadeAudio==="true"?0:Number(slider.value)/100
+  if(!backupPlaying&&source.live&&(!source.station||source.custom)&&window.radio.online){
    try{url=await window.radio.online(url,id)}catch{}
    if(id!==epoch)return
   }
-  try{await meter.play(audio,url,()=>id===epoch)}
+  try{await meter.play(audio,url,()=>id===epoch,!backupPlaying&&source.live&&url!==source.url)}
   catch(e){
-   if(id!==epoch||url===source.url||source.station||!source.live)throw e
+   if(backupPlaying||id!==epoch||url===source.url||(source.station&&!source.custom)||!source.live)throw e
    retry.reset()
    if(!retry.begin())return
    await meter.play(audio,source.url,()=>id===epoch)
@@ -126,14 +169,37 @@ function failure(){
  if(activeSource.live){details();retry.fail()}
  else{wanted=false;state('Redare indisponibilă')}
 }
-window.radio.onSong((id,t)=>{if(id===epoch&&wanted&&!activeSource.station&&activeSource.live)details(t)})
-audio.onplaying=()=>{if(wanted&&!audio.paused&&!audio.error)state(activeSource.live?'● LIVE':'În redare')}
-audio.onwaiting=()=>{if(wanted&&!audio.paused)state('Se încarcă…')}
-audio.onerror=()=>{if(audio.error&&!audio.tryCors)failure()}
-audio.onended=()=>{
+window.radio.onSong((id,t)=>{if(id===epoch&&wanted&&(!activeSource.station||activeSource.custom)&&activeSource.live&&!activeSource.config?.meta){if(activeSource.config?.cover||activeSource.config?.avatar)configuredDetails(activeSource,t,id);else details(t)}})
+for(const media of [processedAudio,directAudio]){
+media.onplaying=()=>{if(media!==audio)return;if(wanted&&!audio.paused&&!audio.error){state(activeSource.live?'● LIVE':'În redare');if(track.title)record(track);afterPlaying()}}
+function afterPlaying(){
+ const id=epoch
+ clearInterval(fadeTimer)
+ if(localStorage.fadeAudio==='true'){
+  let step=0
+  fadeTimer=setInterval(()=>{if(++step>=10||epoch!==id)clearInterval(fadeTimer);if(id===epoch)audio.volume=Number(slider.value)/100*step/10},30)
+ }
+ if(!backupPlaying||returnAttempts>=3)return
+ $('status').textContent='LIVE · rezervă'
+ clearTimeout(returnTimer)
+ let tries=0
+ async function check(){
+  if(!wanted||id!==epoch)return
+  const ok=await window.radio.service('probe',activeSource.url).catch(()=>false)
+  if(!wanted||id!==epoch)return
+  if(ok&&returnAttempts<3){returnAttempts++;backupPlaying=false;start(true)}
+  else if(++tries<5)returnTimer=setTimeout(check,60000)
+ }
+ returnTimer=setTimeout(check,60000)
+}
+media.onwaiting=()=>{if(media!==audio)return;if(wanted&&!audio.paused)state('Se încarcă…')}
+media.onerror=()=>{if(media!==audio)return;if(audio.error&&!audio.tryCors)failure()}
+media.onended=()=>{if(media!==audio)return;
  if(!wanted||!audio.ended)return
+ if(typeof finishSong==="function")finishSong()
  if(activeSource.live)failure()
  else queueControls.ended()
+}
 }
 $('plPlay').onclick=()=>{
  if(wanted){

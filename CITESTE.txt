@@ -1,7 +1,4 @@
-RADIO MISTIK SOUND DESKTOP 1.1.4
-Windows 10 și 11 x64
+Radio Mistik Sound Desktop 1.2.0 pentru Windows x64
+Vezi README.md pentru instalare, backup, configurare și revenire. Păstrează copia JSON și profilul vechi înainte de actualizare.
 
-Consultă README.md pentru actualizare, utilizare, copii de siguranță și compilare.
-Salvează lista online în versiunea 1.1.3 și închide aplicația din meniul
-pictogramei de lângă ceas înainte de actualizare. Păstrează profilul stabil.
-Kitul nu este semnat digital. Verifică proveniența și suma SHA-256.
+Setări și Temă sunt sub playlist. Egalizatorul este inițial oprit. Activează-l în Setări → Egalizator audio. F11 comută ecranul complet.

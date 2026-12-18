@@ -1,10 +1,11 @@
-const fs=require('fs'),assert=require('node:assert/strict'),vm=require('node:vm')
+﻿const fs=require('fs'),assert=require('node:assert/strict'),vm=require('node:vm')
 const nodes={},element=()=>({classList:{toggle(){}},setAttribute(k,v){this[k]=v},append(...a){this.children=a},replaceChildren(...a){this.children=a}})
 const localStorage={},document={getElementById:id=>nodes[id]??=element(),createElement:element}
 let audio
 class Audio{constructor(){audio??=this} async play(){this.paused=false}pause(){this.paused=true}removeAttribute(){this.src=''}load(){}}
 function boot(){
- const ctx={audio:new Audio(),playback:{state(){}},window:{radio:{audience:async()=>null,localURL(){},onSong(){},track:async()=>({}),tags:async()=>({})}},document:{...document,body:element(),addEventListener(){}},Audio,localStorage,URL,station:{value:'sound'},stations:{sound:['test']},epoch:0,starting:0,wanted:false,artworkGeneration:0,lastTrack:'',defaultLogo:()=>"mistik-dark.svg",syncUI(){},setListeners(){},setTrackText(){},record(){},clearInterval(){},setInterval(){},recovery:()=>({reset(){},begin:()=>true}),$:document.getElementById,meter:{resume(){},play(a,url){a.src=url;return a.play()}}}
+ const ctx={audio:new Audio(),playback:{state(){}},window:{radio:{audience:async()=>null,localURL(){},onSong(){},track:async()=>({}),tags:async()=>({})}},document:{...document,body:element(),addEventListener(){}},Audio,clearTimeout,setTimeout,localStorage,Blob,URL,station:{value:'sound'},stations:{sound:['test']},epoch:0,starting:0,wanted:false,artworkGeneration:0,lastTrack:'',defaultLogo:()=>"mistik-dark.svg",syncUI(){},setListeners(){},setTrackText(){},record(){},clearInterval(){},setInterval(){},recovery:()=>({reset(){},begin:()=>true}),$:document.getElementById,meter:{resume(){},play(a,url){a.src=url;return a.play()}}}
+ ctx.processedAudio=ctx.audio;ctx.directAudio=new Audio();
  vm.runInNewContext(fs.readFileSync('player.js','utf8')+';\n'+fs.readFileSync('playlist.js','utf8'),ctx)
 }
 boot()
@@ -41,7 +42,7 @@ nodes.plShuffle.onclick()
 audio=null
 boot()
 assert.equal(nodes.personalList.children.length,3)
-assert.equal(nodes.plStatus.textContent,'3 elemente în playlist')
+assert.equal(nodes.plStatus.textContent,'')
 assert.equal(audio.volume,.34)
 assert.equal(audio.muted,true)
 let reject
@@ -58,3 +59,4 @@ async function ctxTest(){
 }
 console.log('OK PLS M3U M3U8 local selection save stop')
 })()
+

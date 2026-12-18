@@ -1,0 +1,113 @@
+﻿#dashboard{--cover-width:533px;--cover-left:37px}
+#dashboard .cover{--max-w:var(--cover-width);left:calc(var(--cover-left) + var(--max-w)/2)}
+/* Share the navigation groups with the two original panel frames. */
+#dashboard #panelGrid{
+  --gap:12px;
+  --left-frame:580px;
+  --home:200px;
+  position:absolute;
+  top:166px;left:13px;width:max-content;
+  display:grid;
+  grid-template-columns:var(--left-frame) 1054px;
+  grid-template-rows:73px 573px;
+  gap:27px var(--gap);
+  box-sizing:border-box;
+  margin:0;padding:0;border:0;
+}
+#dashboard #panelGrid>nav{
+  grid-column:1/-1;grid-row:1;
+  display:grid;grid-template-columns:subgrid;column-gap:inherit;
+  margin:0;padding:0;border:0;min-width:0;
+}
+#dashboard #panelGrid>.panel{
+  grid-row:2;position:relative;inset:auto;width:auto;height:auto;
+  min-width:0;box-sizing:border-box;margin:0;padding:0;
+}
+#panelGrid>.panel.radio{grid-column:1}
+#panelGrid>.panel.list{grid-column:2}
+#panelGrid nav>div{
+  display:grid;gap:var(--gap);margin:0;padding:0;border:0;min-width:0;
+}
+#panelGrid .leftTools{grid-template-columns:var(--home) minmax(0,1fr)}
+#panelGrid .rightTools{
+  grid-template-columns:repeat(4,calc((100% - 3 * var(--gap)) / 4));
+  justify-content:space-between;
+}
+#dashboard #panelGrid nav .tile.glass{position:relative;inset:auto;margin:0;width:auto;height:auto;justify-self:stretch;align-self:stretch;min-width:0;box-sizing:border-box;white-space:nowrap;gap:9px}
+#dashboard nav .tile .symbol{width:37px;height:37px}
+#dashboard #liveAudience{font-size:23px}
+#liveAudience b{font-variant-numeric:tabular-nums;color:var(--accent)}
+#art{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.6}to{opacity:1}}
+#manager{width:min(860px,94vw);max-height:85vh;overflow:auto}
+#managed{max-height:44vh;overflow:auto}
+#managed>div{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--edge);cursor:grab}
+#managed img{width:38px;height:38px;object-fit:contain}
+#managed button:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#managed button{font-size:16px}
+#primary fieldset{margin:12px 0;padding:14px;border:1px solid var(--edge);border-radius:14px;min-width:0}
+#primary legend{font-weight:bold}
+#primary button,#prefs details button{margin:3px}
+#prefs #linkForm label{display:block}
+#prefs #linkForm input{width:100%;box-sizing:border-box}
+#prefs #sensitivity{position:static;width:180px}
+#diagnosis{white-space:pre-wrap}
+@media(prefers-reduced-motion:reduce){#art{animation:none}}
+
+#dashboard .cover{width:var(--cover-width);height:var(--max-h);display:grid;place-items:center}
+#dashboard nav #liveAudience span{display:flex;align-items:center;gap:8px}
+#dashboard #liveAudience b{display:inline-block;max-width:118px}
+#dashboard nav #liveAudience{gap:7px}
+#dashboard nav .tile.glass .symbol{flex-shrink:0}
+#dashboard #liveAudience{font-size:22px}
+#dashboard nav #liveAudience b{font-size:22px}
+#dashboard #primary fieldset{margin-block:8px}
+
+#prefs #linkForm{grid-template-columns:minmax(0,1fr) max-content;align-items:end;column-gap:12px}
+#prefs #linkForm>button{align-self:end;margin:0 0 2px}
+#primary .savePrimary{position:sticky;bottom:0;background:#092531;padding:6px;border-radius:12px}
+.light #primary .savePrimary{background:#e8f6fb}
+#manager #managed button{cursor:pointer}
+#manager #managed>div{user-select:none;-webkit-user-drag:element}
+#dashboard #liveAudience b{color:inherit}
+#prefs #linkForm .linkFields{grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:8px 12px}
+#prefs #linkForm .linkFields button{margin:0 0 1px}
+#dashboard nav .tile.glass span{white-space:nowrap}
+#dashboard #liveAudience b{font-size:clamp(16px,1.3em,22px)}
+
+#dashboard #playlistActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboard #playlistPanel #playlistActions button.glass{width:100%;min-width:0;max-width:none;box-sizing:border-box;justify-content:center;align-items:center;font-size:21px;filter:none;transform:none;border-radius:17px!important}
+#dashboard #playlistActions button.glass svg{width:30px;height:30px}
+#dashboard #plStatus{top:812px;left:633px;width:990px;text-align:center;font-size:17px}
+#dashboard #title,#dashboard #artist,#dashboard #liveAudience:not(.musicMode) .music,#dashboard nav #liveAudience:not(.musicMode) .localMusic,#dashboard nav #liveAudience.musicMode :is(svg:not(.music),span:not(.localMusic)){display:none}
+#dashboard #sourceLabel{top:639px;left:var(--cover-left);width:var(--cover-width);height:186px;display:grid;place-items:center;white-space:normal;overflow-wrap:anywhere;font:bold italic 30px/1.18 'Segoe UI';color:var(--ink);opacity:1}
+#dashboard #status:before{content:'--';font:bold 23px/1 'Segoe UI';letter-spacing:0;margin-right:7px;width:auto;height:auto;background:none;color:inherit;vertical-align:baseline}
+[data-state=on] #dashboard #status:before{color:#28ab69}
+[data-state=wait] #dashboard #status:before{color:#db9410}
+[data-state=error] #dashboard #status:before{color:#d84642}
+#dashboard #footer{justify-content:center}
+#dashboard #footer:has(#current:not(:empty)) :is(strong,svg),#ticker:has(#current:empty){display:none}
+#ticker{display:flex;width:100%;min-width:0;overflow:hidden;justify-content:center;gap:72px}
+#dashboard #footer #ticker em{position:static;flex:none;max-width:none;overflow:visible;padding:0 5px;color:var(--ink);white-space:pre}
+#ticker:not(.moving) #echo{display:none}
+#ticker.moving{justify-content:flex-start}
+#ticker.moving em{animation:rollTitle var(--period) linear infinite}
+@keyframes rollTitle{to{transform:translateX(calc(-100% - 72px))}}
+#eqBands{display:flex;justify-content:space-between;overflow:auto;padding:14px 0}
+#eqBands label{display:grid;justify-items:center;gap:9px;min-width:48px;font:600 13px 'Segoe UI'}
+#eqBands output{font-variant-numeric:tabular-nums}
+#prefs #eqBands input{appearance:auto;writing-mode:vertical-lr;direction:rtl;width:24px;height:158px;accent-color:#099cd8;padding:0;margin:0;cursor:pointer}
+#eqName{max-width:45%}
+#eqMessage:empty,#eqRoute:empty{display:none}
+
+#liveAudience .music{order:-1}
+/* Keep the original 1670 x 941 artwork at native scale. */
+#dashboard{--banner:194px;--nav-gap:7px;--shift:calc(var(--banner) + var(--nav-gap) - 166px);height:calc(941px + var(--shift))}
+#dashboard #playerArea{position:absolute;inset:var(--shift) 0 0}
+#dashboard header{height:var(--banner)}
+#dashboard .brandLayer{width:1670px;height:var(--banner);mask:none;background:url(banner-dark.svg) center/contain no-repeat}
+.light #dashboard .brandLayer{background-image:url(banner-light.svg);filter:none;mix-blend-mode:normal}
+/* Above the banner artwork, below the slogan, at the original design coordinates. */
+#dashboard #meter{top:58px;left:578px;width:761px;height:108px;z-index:1;overflow:visible;grid-template-rows:minmax(0,1fr)}
+#dashboard #meter i{align-self:stretch;min-height:0}
+

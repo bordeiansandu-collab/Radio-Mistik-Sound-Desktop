@@ -1,3 +1,33 @@
+# 1.2.0 · 18 decembrie 2026
+
+## Sunet și afișare
+
+- Egalizator cu preamplificator și zece benzi de la 31 Hz la 16 kHz, reglaje între −12 și +12 dB, zece presetări de fabrică și profiluri personale. Pornește dezactivat.
+- Dacă intermediarul local eșuează, playerul încearcă adresa originală înainte de redarea directă. Păstrează astfel disponibilă egalizarea pentru fluxurile compatibile.
+- VU-metru cu 40 de bare verticale după egalizare, răspuns îmbunătățit la pasaje discrete și analiză menținută în timpul reîncărcării fluxului.
+- Comenzi egale pentru salvare, ștergere, setări și temă. Titlurile scurte sunt centrate, cele lungi se derulează continuu.
+- Banner mărit, microfon metalic și logo cu o cască ovală și microfon cu burete acustic în ambele teme. Sub copertă apare numele postului sau „Muzica ta”.
+
+## Posturi și playlisturi
+
+- Manager de posturi cu adăugare, editare, logo, căutare, favorite, posturi recente, sortare și reordonare prin glisare.
+- Configurarea numelor, fluxurilor principale și de rezervă, imaginilor și surselor de date fără recompilare.
+- Import și salvare prin dialogurile Windows pentru M3U, M3U8 și PLS. Aplicația reține ultimul director, tratează căile relative și semnalează fișierele indisponibile.
+- Istoricul afișează până la cinci piese încheiate, fără duplicate consecutive.
+
+## Interfață și Windows
+
+- Bară superioară aliniată cu panourile în ambele teme. Indicatorul de ascultători afișează „—” când datele lipsesc.
+- Acasă, Chat, WhatsApp, Facebook și Scrie-ne folosesc destinațiile configurate. Schimbările se aplică după salvare. Când nu există e-mail, Scrie-ne deschide formularul de pe site.
+- Comenzi din zona de notificări, taste multimedia, pornire opțională la autentificare, temă Windows, F11 și sensibilitate VU reglabilă.
+- Reconectare limitată, transfer pe rezervă și verificări pentru revenirea la fluxul principal.
+
+## Date și întreținere
+
+- Profil persistent cu salvare și recuperare, import și export JSON, confirmare și copie înainte de restaurare.
+- Verificare de versiune fără instalare automată. Diagnostic local și export de jurnal filtrat.
+- Kit Windows x64 cu Electron inclus. Instalatorul se închide după instalarea reușită.
+
 # 1.1.4 — 16 decembrie 2026
 
 - Contorul de ascultători apare după „Șterge playlist” în ambele teme. Butoanele își adaptează lățimea la spațiul disponibil.
@@ -38,4 +68,5 @@
 - Memorarea temei, volumului și opțiunii de dezactivare a sunetului.
 - Corectarea mesajului de redare când niciun player nu este activ.
 - Import PLS, M3U și M3U8, redare locală și configurarea datelor de contact.
+
 

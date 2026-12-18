@@ -25,8 +25,10 @@ window.meter=(()=>{
   if(!ctx||graphs.has(media))return
   try{
    const input=ctx.createMediaElementSource(media)
-   input.connect(ctx.destination)
-   graphs.set(media,input)
+   let output=input
+   try{output=window.equalizer?.attach(ctx,input)||input}catch{}
+   output.connect(ctx.destination)
+   graphs.set(media,output)
   }catch{}
  }
  function reset(media){
@@ -55,15 +57,24 @@ window.meter=(()=>{
   const floor=-91+attenuation
   if(analyser.minDecibels!==floor)analyser.minDecibels=floor
   if(analyser.maxDecibels!==-19+attenuation)analyser.maxDecibels=-19+attenuation
+  const sensitivity=typeof localStorage==="undefined"?1:Number(localStorage.sensitivity||100)/100
+  if(!data.some(Boolean)&&!levels.some(x=>x>0)){
+   frame=requestAnimationFrame(draw);return
+  }
   const bin=ctx.sampleRate/analyser.fftSize
   for(let i=0;i<40;i++){
    const lo=Math.max(1,Math.floor(37*Math.pow(460,i/40)/bin))
    const hi=Math.min(data.length,Math.max(lo+1,Math.floor(37*Math.pow(460,(i+1)/40)/bin)))
    let sum=0
    for(let j=lo;j<hi;j++)sum+=data[j]**2
-   const target=Math.min(1,Math.sqrt(sum/Math.max(1,hi-lo))/255*(.95+i*.012))
+   // Lift quiet bands without generating a floor during silence.
+   const rms=Math.sqrt(sum/Math.max(1,hi-lo))/255
+   const response=rms+.72*(Math.sqrt(rms)-rms)
+   const target=Math.min(1,response*(.95+i*.012)*sensitivity)
    levels[i]+=(target-levels[i])*(1-Math.exp(-dt/(target>levels[i]?24:260)))
-   bars[i].style.transform='scaleY('+levels[i].toFixed(4)+')'
+   if(levels[i]<.0001)levels[i]=0
+   const transform='scaleY('+levels[i].toFixed(4)+')'
+   if(bars[i].style.transform!==transform)bars[i].style.transform=transform
   }
 
   frame=requestAnimationFrame(draw)
@@ -71,7 +82,8 @@ window.meter=(()=>{
  function begin(media){
   if(media.paused||media.error||media.ended)return
   current=media
-  if(!enabled||document.hidden)return
+  window.equalizer?.route(graphs.has(media))
+  if(!enabled||document.hidden||active?.media===media)return
   nextFrame=performance.now()
   if(active)reset(active.media)
   if(!ctx||media.directOnly){view.dataset.state='unavailable';return}
@@ -97,7 +109,9 @@ window.meter=(()=>{
  }
  function watch(media){
   media.addEventListener('playing',()=>begin(media))
-  for(const event of ['pause','waiting','ended','error','emptied','abort']){
+  // Buffering does not replace the source. Keep sampling through silence
+  // instead of requiring a second playing event to reconnect the analyser.
+  for(const event of ['pause','ended','error','emptied','abort']){
    media.addEventListener(event,()=>{
     if(event==='pause'&&!media.paused)return
     if((event==='emptied'||event==='abort')&&media.readyState>0)return
@@ -106,23 +120,33 @@ window.meter=(()=>{
    })
   }
  }
- async function play(media,url,current){
+ async function play(media,url,current,viaRelay=false){
   resume()
   const key=Object.keys(stations).find(k=>stations[k][0]===url)
-  if(key&&window.radio?.stream){
+  if(key&&!stations[key].custom&&window.radio?.stream){
    try{url=await window.radio.stream(key)}catch{}
    if(!current())return
   }
   const remote=/^https?:/i.test(url)
   media.directOnly=false
   media.tryCors=remote
+  if(window.equalizer)prepare(media)
   media.crossOrigin='anonymous'
   media.src=url
   try{await media.play()}
   catch(e){
    if(!current()||e.name==='AbortError'||!remote)throw e
+   // The local relay already allows CORS. Retry its upstream URL on the processed element.
+   if(viaRelay)throw e
    // A foreign server may allow playback but deny access to its samples.
    media.tryCors=false
+   if(window.equalizer&&graphs.has(media)){
+    directAudio.volume=media.volume
+    directAudio.muted=media.muted
+    media.removeAttribute('src')
+    media.load()
+    audio=media=directAudio
+   }
    media.directOnly=true
    media.removeAttribute('crossorigin')
    media.src=url

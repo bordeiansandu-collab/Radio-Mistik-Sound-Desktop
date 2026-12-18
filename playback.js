@@ -8,7 +8,7 @@ function playbackDisplay(document){
   if(owner && owner!==source && !name)return
   owner=name?source:null
   label.textContent=name?'Acum asculți:':message
-  current.textContent=name
+  if(current.textContent!==name)current.textContent=name
  }
  function watch(source,media,getName,enabled=()=>true){
   media.addEventListener('playing',()=>{

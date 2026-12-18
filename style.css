@@ -345,3 +345,10 @@ body.light{--scroll-start:#277cae;--scroll-end:#c77739}
  position:static;flex:1 1 auto;min-width:0;display:grid;align-content:center;
  text-align:right;font-size:20px;white-space:normal;overflow-wrap:anywhere;overflow:auto
 }
+
+#primary label,#radioForm label{display:block;margin:8px 0}#primary input,#radioForm input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box}#radioDialog,#itemMenu{max-height:85vh;overflow:auto}#itemMenu>button{margin:4px}#itemName{overflow-wrap:anywhere}
+
+#dashboard #footer{width:1195px;display:flex;align-items:center;gap:8px;overflow:hidden}
+#dashboard #footer span{margin-left:auto;flex:none}
+#dashboard #footer #current{min-width:0;flex:0 1 auto}
+#dashboard #footer strong{flex:none}

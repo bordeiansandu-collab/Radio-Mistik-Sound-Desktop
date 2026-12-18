@@ -1,0 +1,45 @@
+﻿const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
+const read=f=>fs.readFileSync(f,'utf8')
+const src=read('app.js'),part=src.slice(src.indexOf('let histories'),src.indexOf('function renderHistory'))
+let updates=0
+const ctx={audio:{readyState:4,paused:false},station:{value:'sound'},wanted:true,localStorage:{},renderHistory(){updates++},lastTrack:'',lastNotice:'',noticeAt:0}
+vm.runInNewContext(part,ctx)
+for(const title of ['1','2','3','4','5','6','6',' 6 ','5'])ctx.record({title})
+assert.deepEqual(JSON.parse(ctx.localStorage.radioHistory).map(x=>x.label),['6','5','4','3','2']);ctx.finishSong()
+ctx.audio.paused=true;ctx.record({title:'7'})
+assert.deepEqual(JSON.parse(ctx.localStorage.radioHistory).map(x=>x.label),['5','6','5','4','3'])
+console.log('OK history 5, newest first, consecutive duplicates, stopped')
+const html=read('index.html')
+assert.ok(!html.includes('　 Relaxare'))
+assert.equal(html.match(/id="chatTop"/g).length,1)
+for(const id of ['pickSound','pickPopular','about','contact','link-chat'])assert.ok(html.includes('id="'+id+'"'))
+const ids=Array.from(html.match(/<nav>.*?<\/nav>/)[0].matchAll(/id="([^"]+)"/g),x=>x[1])
+assert.deepEqual(ids,['home','liveAudience','stations','chatTop','whatsapp','facebook'])
+assert.match(read('rev.css'),/grid-template-columns:subgrid/);assert.ok(read('rev.css').includes('repeat(4,calc((100% - 3 * var(--gap)) / 4))'))
+const {defaults,clean}=require('./links')
+const dir=fs.mkdtempSync('../chat-test-')
+const urls=[],store=()=>require('./contact-store')(dir,url=>urls.push(url))
+const nodes={},el=id=>nodes[id]??={closest(){return {after:b=>this.reset=b}},classList:{toggle(){}},addEventListener(k,f){this[k]=f}}
+const radio={getLinks:async()=>store().read(),saveLinks:async x=>store().save(x),external:(...a)=>store().open(...a)}
+const audio={paused:false,src:'https://example.org/live'}
+vm.runInNewContext(read('links.js'),{document:{getElementById:el,createElement:()=>({})},window:{radio},URL,audio})
+;(async()=>{
+ const {chat,...old}=defaults
+ assert.equal(clean(old).chat,chat)
+ await el('chatTop').onclick()
+ await new Promise(r=>setImmediate(r))
+ assert.equal(urls[0],chat)
+ store().save({...old,chat:'https://example.org/chat'})
+ await el('chatTop').onclick()
+ assert.equal(urls[1],'https://example.org/chat')
+ el('settings').click()
+ await new Promise(r=>setImmediate(r))
+ await el('link-chat').reset.onclick()
+ assert.equal(store().read().chat,chat)
+ await el('home').onclick();assert.equal(urls.at(-1),defaults.site)
+ console.log('OK Acasă, reset Chat and read after restart')
+ assert.throws(()=>store().save({...old,chat:'javascript:bad()'}))
+ assert.deepEqual(audio,{paused:false,src:'https://example.org/live'})
+ console.log('OK Chat UI, legacy contacts, persistence, invalid URL, mocked external browser and audio')
+})()
+

@@ -1,36 +1,41 @@
-# Radio Mistik Sound Desktop 1.1.4
+# Radio Mistik Sound Desktop 1.2.0
 
-Aplicația pentru Windows 10 și 11 x64 redă Radio Mistik Sound, Radio Mistik Popular, fluxuri online și fișiere audio locale.
+Player pentru Windows x64. Kitul include Electron și mediul Node.js necesar aplicației. Nu este necesară instalarea separată a Node.js.
 
-## Instalare și actualizare de la 1.1.3
+## Instalare și actualizare
 
-1. Folosește kitul oficial [Radio Mistik Sound Setup 1.1.4.exe](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases/download/v1.1.4/Radio.Mistik.Sound.Setup.1.1.4.exe). Versiunile sunt disponibile pe [GitHub Releases](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases). Verifică sursa și compară SHA-256 cu fișierul publicat. Installerul nu are semnătură digitală și Windows poate afișa un avertisment despre editor.
-2. În 1.1.3 salvează playlistul online și închide aplicația prin **Ieșire** din meniul de lângă ceas. Dacă dorești o copie suplimentară, copiază directorul %APPDATA%\radio-mistik-sound după închidere.
-3. Actualizează în același cont Windows, păstrând directorul de instalare. Profilul stabil rămâne același. Nu șterge datele aplicației. Profilul separat al previzualizării nu se importă automat.
-4. Verifică playlistul și preferințele după repornire.
+1. În versiunea curentă exportă o copie JSON din Setări. Pentru o copie completă închide prin Ieșire și salvează separat directorul de profil Electron din %APPDATA%. Nu șterge datele aplicației.
+2. Verifică amprenta kitului cu Get-FileHash în PowerShell și compară rezultatul cu SHA256.txt. Fișierul nu are semnătură digitală Authenticode. Nu dezactiva protecțiile Windows.
+3. Închide instanțele aplicației. Rulează Radio Mistik Sound Setup 1.2.0.exe cu același cont și păstrează modul și directorul instalării existente. Nu dezinstala în prealabil. Instalatorul este configurat să afișeze progresul și să se închidă după succes. Deschide aplicația din meniul Start.
+4. Verifică posturile, ordinea, favoritele, volumul, tema și adresele serviciilor. Dacă folosești deja o versiune preliminară 1.2.0, identifică noul kit prin SHA-256. Profilurile de previzualizare, inclusiv Profil-VU și Profil-Manual, nu se transferă automat. Pentru transfer intenționat folosește exportul JSON și restaurează numai după ce ai salvat profilul curent.
+
+## Sunet și interfață
+
+Sub playlist găsești Salvează playlist, Șterge playlist, Setări și Temă. Sub copertă apare numele postului configurat. Bara de jos afișează artistul și titlul disponibile. Pentru fișiere locale apare „Muzica ta”. La radio, „—” indică lipsa statisticilor.
+
+În **Setări → Egalizator audio**, bifează Activat și alege o presetare sau reglează Preamp și cele zece benzi. Sunetul inițial este neprocesat. Modificările se aplică în timp real și se păstrează la repornire. Pentru o presetare proprie introdu un nume nou și apasă Salvează presetarea. Resetare readuce cursoarele la 0 dB. Debifează Activat pentru semnalul original.
+
+Playerul rezervă o marjă de nivel pentru benzile amplificate și limitează vârfurile. Redu Preamp dacă auzi distorsiuni. VU-metrul urmărește semnalul după egalizare. Activează Osciloscop în antet din Aspect și animație și reglează Sensibilitate VU din Windows și audio. La pauză, oprire sau liniște barele se sting.
+
+Pentru fluxuri incompatibile cu accesul Web Audio, inclusiv restricții CORS, playerul încearcă redarea directă. În acest mod egalizatorul și VU-metrul sunt indisponibile. Redarea depinde de format și de server. Setările egalizatorului și presetările proprii sunt incluse în copia JSON.
 
 ## Utilizare
 
-Panoul „Acum asculți” afișează metadatele și coperta disponibile. În lipsa coperții, logo-ul vectorial preia culorile temei. Playerul folosește inițial volumul și starea de sunet ale playlistului dacă au fost salvate. În lipsa lor preia preferințele radio.
+- **Posturi radio** deschide colecția personală. Caută după denumire sau flux. Alege Toate, Favorite sau Ascultate recent. Trage rândurile pentru a schimba ordinea în Toate sau Favorite. A–Z schimbă ordinea posturilor din listă. Meniul ⋯ și clic dreapta deschid comenzile. Ștergerea cere confirmare.
+- La adăugare și editare, folosește un logo PNG, JPEG sau WebP de maximum 10 MB. Aplicația păstrează o versiune JPEG de maximum 192 px. Căutarea automată opțională încearcă favicon.ico pe serverul fluxului. Un server de streaming poate să nu ofere o pictogramă.
+- **Playlist** deschide un fișier M3U, M3U8 sau PLS și adaugă intrările. Fluxurile deja prezente sunt omise. Căile relative se rezolvă față de fișierul importat. **Toate** anulează filtrul de favorite. Exportul din manager include numai posturi. Salvarea playlistului include și fișierele audio cu adresă locală permanentă. Exportul este UTF-8. Pentru logo-uri și favorite folosește o copie JSON.
+- **Setări → Configurare servicii online** gestionează Acasă, Chat, Facebook, WhatsApp și e-mail. Acasă și Chat deschid browserul implicit pentru a menține independentă redarea. Chatango nu este încorporat. WhatsApp acceptă număr internațional sau link HTTPS wa.me, chat.whatsapp.com, api.whatsapp.com ori www.whatsapp.com. Facebook și WhatsApp preiau valorile existente sau destinațiile originale. Numerele mobile românești de zece cifre care încep cu 07 sunt normalizate cu +40. Scrie-ne deschide e-mailul configurat sau formularul oficial. Butoanele Implicit ale contactelor salvează imediat modificarea.
+- **Configurare posturi principale** păstrează identificatorii sound și popular. Completează numele și URL-ul HTTP(S), opțional fluxul de rezervă distinct și logo-ul. Implicit în această secțiune pregătește valoarea originală, apoi apasă Salvează. Restabilirea ambelor posturi cere confirmare. Testarea oprește temporar redarea existentă. Testele de disponibilitate HTTP nu garantează decodarea audio.
+- Datele implicite folosesc fluxurile 1.1.4, AzuraCast și detectarea statisticilor compatibile. Sursele personalizate folosesc HTTP(S) direct, fără redirecționare. Metadatele acceptă un obiect cu title și artist sau now_playing.song, imaginile asociate din același domeniu și live.streamer_name. Pentru ascultători sunt acceptate listeners.current, currentlisteners, listeners numeric sau count. Istoricul suplimentar acceptă o listă de melodii ordonată descrescător, song_history sau history. Coperta și avatarul acceptă linkuri directe spre imagini. Nu introduce parole ori date private în URL-uri.
+- Istoricul comun arată cinci melodii încheiate. La trecerea de la istoricul vechi pe posturi se preia lista postului selectat, întrucât vechile intrări au doar ora. Titlurile fără metadate nu pot fi identificate la radiourile live.
+- **Windows și audio** oferă pornire opțională, taste multimedia prin Media Session, tema sistemului, intrare graduală și sensibilitate VU. F11 comută pe ecran complet. Ieșire închide complet aplicația. Închiderea prin X poate păstra redarea în zona de notificări.
+- **Copii de siguranță și diagnostic** folosește același format JSON pentru export și backup. Înainte de import se verifică datele și se cere confirmarea. Resetarea preferințelor păstrează playlistul. Copia poate conține adrese, contacte și căi locale. Păstreaz-o în siguranță. Limite de 10.000 de intrări și aproximativ 4 MB de date serializate. Nu include fișierele audio sau istoricul de redare.
+- Datele persistă în directorul Electron userData al aplicației. Nu șterge profilul și nu-l confunda cu directorul de instalare. Fișierele backup.json și backup-anterior.json asigură recuperarea. Poziția și dimensiunile sunt limitate la ecranele disponibile.
 
-- Selectează postul sau piesa. Comenzile din dreapta controlează toate sursele. Reconectarea progresivă se oprește la comanda manuală de oprire.
-- În playlist poți importa PLS, M3U și M3U8, adăuga adrese HTTP(S) și fișiere locale. Marcarea favoritelor este disponibilă în meniul ⋯. Fluxurile HTTP externe nu oferă protecție TLS. Compatibilitatea HLS depinde de flux.
-- Playlistul se salvează automat. Căile locale sunt referințe. Dacă muți sau redenumești un fișier, adaugă-l din nou. Fișierele fără o cale compatibilă sunt temporare.
-- În Setări poți schimba tema, scalarea, pornirea, minimizarea, notificările și osciloscopul. Cele 40 de bare din antet indică semnalul audio. Unele servere externe permit doar redarea fără analiză.
-- Temporizatorul poate opri redarea sau închide aplicația după 1–1440 de minute. Folosește meniul pictogramei pentru ieșire completă.
-- Actualizările stabile se verifică manual sau automat la pornire și la 24 de ore. Aplicația deschide pagina oficială, fără instalare automată.
-- Setări → Copii de siguranță și diagnostic permite exportul și restaurarea JSON. Copiile conțin contacte, adrese și căi locale în clar. Păstrează-le private și folosește doar copii proprii. Nu includ conținutul audio sau istoricul melodiilor.
+## Revenire
+
+Înainte de actualizare exportă JSON în versiunea veche, închide cu Ieșire și copiază separat întregul profil userData. La revenire păstrează separat și profilul nou. Instalează kitul local 1.1.4 și restaurează copia creată cu 1.1.4, cu aplicația oprită dacă restaurezi întregul profil. Nu amesteca bazele Chromium și nu importa în versiunea veche JSON-ul nou fără verificare.
 
 ## Dezvoltare
 
-Windows x64, Node.js 26 LTS, npm 11, Electron 45.7.0 și electron-builder 26.18.0. Din directorul surselor rulează:
-
-```powershell
-npm ci
-npm test
-npm run build
-```
-
-Alternativ, rulează Build-Windows.cmd. Compilarea generează kitul NSIS în dist cu publicarea dezactivată. Pentru o distribuție Electron deja verificată și extrasă într-un director curat, comanda este `npm run build -- --config.electronDist=C:\cale\Electron45`. Arhiva oficială Electron 45.7.0 win32-x64 are SHA-256 911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82.
-
-Folosește un cont sau un mediu de test separat pentru verificarea instalării. Executabilul stabil folosește profilul real al utilizatorului.
+Din src, rulează npm ci, apoi npm test. Comanda npm run build produce un kit NSIS Windows x64 cu Electron 45.7.0. Scriptul de compilare are publicarea dezactivată.
