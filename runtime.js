@@ -90,12 +90,12 @@ function setup({handle,window,prefs,saveState,contacts,log}){
      atomic(r.filePath,current);return true
    }
    if(mode==='reset'){
-     const choice=await dialog.showMessageBox(window(),{buttons:['Anulează','Restabilește'],cancelId:0,defaultId:0,message:'Revii la preferințele originale? Playlistul personal se păstrează.'})
+     const choice=await dialog.showMessageBox(window(),{buttons:['Anulează','Restabilește'],cancelId:0,defaultId:0,message:'Revii la preferințele originale? Listele de redare se păstrează.'})
      if(choice.response!==1)return null
      atomic(path.join(dir,'inainte-reset-'+Date.now()+'.json'),current)
      contacts.save(require('./links').defaults)
      Object.assign(prefs,{closeToTray:true,minTray:false,startHidden:false});saveState()
-     return {personalPlaylist:storage.personalPlaylist}
+     return {personalPlaylist:storage.personalPlaylist,...(storage.listLayout?{listLayout:storage.listLayout}:{})}
    }
    if(mode!=='restore')throw Error('Comandă invalidă')
    const r=await dialog.showOpenDialog(window(),{defaultPath:dir,filters,properties:['openFile']})

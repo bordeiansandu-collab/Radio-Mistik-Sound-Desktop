@@ -1,3 +1,17 @@
+# Radio Mistik Sound 1.3.0 pentru Windows
+
+În **Liste de redare**, tabul Radio reunește posturile, iar Playlist 1 primește melodiile locale din lista veche. Apasă **+** pentru o listă nouă. Cu clic dreapta pe un tab poți salva sau goli lista, redenumi ori șterge un tab de muzică. Butonul **Șterge playlist** golește doar lista selectată. Fișierele audio rămân pe disc.
+
+Importă fișiere PLS, M3U sau M3U8 în lista dorită. Aplicația omite duplicatele și îți propune o listă de muzică pentru fișierele locale dacă alegi Radio. Din meniul ⋯ poți copia sursa completă, muta sau copia piesa și gestiona favoritele.
+
+Poți naviga între liste fără să întrerupi redarea. Săgeata indică lista din care se redă, iar Anterior și Următor urmăresc acea listă. Titlul de deasupra copertei se adaptează imaginii disponibile. Acasă și Toate folosesc stilul temei selectate.
+
+Actualizarea păstrează scurtăturile pe Desktop și în meniul Start. Înainte de instalare, exportă o copie a datelor din Setări și închide aplicația prin Ieșire.
+
+# 1.2.2 · Windows
+
+- Installerul reface scurtăturile de pe Desktop și din meniul Start la actualizare, inclusiv când lipseau. Interfața și profilul aplicației rămân neschimbate.
+
 # 1.2.1 · 19 decembrie 2026
 
 - Am ajustat microfonul coperții implicite în ambele teme. Coperțile primite de la posturi și cele ale pieselor rămân neschimbate.

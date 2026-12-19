@@ -130,3 +130,17 @@
 #dashboard #personalList li button:first-child:before{width:77px;height:32px;line-height:32px;vertical-align:middle;content:'◉';color:#0ccad7}
 #dashboard #personalList li button:first-child.nowPlaying:before{content:'▶'}
 .light #dashboard #personalList li button:first-child:before{color:#0a809e}
+
+#dashboard #all,#dashboard #favorites{border-radius:var(--button-radius,12px);font-size:22px}
+#dashboard .thead{grid-template-columns:80px minmax(0,1fr) 60px;height:48px}
+#dashboard #personalList{height:168px}
+#strip{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;height:48px}
+#dashboard .thead #strip button,#dashboard .thead #plus{position:static;flex:none;white-space:nowrap;font:600 19px 'Segoe UI';border-radius:10px;padding:2px 18px;background:var(--gloss);color:var(--ink);border:2px solid var(--rim);height:36px}
+#dashboard .thead #strip button:hover,#dashboard .thead #plus:hover,#dashboard #strip [aria-pressed=true]{border-color:var(--accent)}
+#dashboard #strip [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+#strip .audible:before{content:'▶ ';color:var(--accent)}
+#dashboard .thead button#plus{font-size:27px;padding:0;width:46px;justify-self:center}
+#chooseTab [hidden]{display:none!important}
+#chooseTab input,#chooseTab select,#fullSource{display:block;width:100%;margin:12px 0;box-sizing:border-box;font:inherit;padding:9px}
+#fullSource{width:min(560px,70vw);resize:vertical}
+#tabName,#itemName{overflow-wrap:anywhere}

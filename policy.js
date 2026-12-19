@@ -56,6 +56,13 @@ function validate(data){
      }
      storage[k]=JSON.stringify(result)
    }
+   else if(k==='listLayout'){
+     const {groups,active}=JSON.parse(v),rows=JSON.parse(data.storage.personalPlaylist)
+     if(!Array.isArray(groups)||groups.length<2||!Number.isInteger(active)||!groups[active]||groups[0][0]!=='Radio'||
+        groups.some(([name,n])=>typeof name!=='string'||!name.trim()||name.length>100||!Number.isSafeInteger(n)||n<0)||
+        groups.reduce((s,g)=>s+g[1],0)!==rows.length||rows.slice(0,groups[0][1]).some(x=>local(x.url)))throw Error('Liste invalide')
+     storage[k]=JSON.stringify({groups,active})
+   }
    else if(k==='personalPlaylist'){
      const list=JSON.parse(v)
      if(!Array.isArray(list)||list.length>10000)throw Error('Listă invalidă')

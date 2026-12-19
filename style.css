@@ -83,7 +83,7 @@ dialog option{background:var(--bg)}dialog label{display:block}dialog img{width:4
 .bars{display:inline-block;width:44px;height:40px;vertical-align:middle;background-position:-42px -869px}
 
 #dashboard .tile[aria-hidden]{pointer-events:none}
-#dashboard #all.selected,#dashboard #favorites.selected{background:linear-gradient(#e7780c,#893305,#f88814);box-shadow:inset 0 0 10px #ffda7c,0 0 10px #ff9518;border:2px solid orange}
+#dashboard #favorites.selected{background:linear-gradient(#e7780c,#893305,#f88814);box-shadow:inset 0 0 10px #ffda7c,0 0 10px #ff9518;border:2px solid orange}
 #dashboard #pickSound.active,#dashboard #pickPopular.active{background:linear-gradient(#64300a,#110c08,#512800)}
 
 #dashboard #plShuffle.selected,#dashboard #plRepeat.selected{color:#ffdf92}
@@ -147,10 +147,10 @@ button:focus:not(:focus-visible){outline:none}
 /* Controale vectoriale și suprafețe pentru ambele teme */
 body{--gloss:linear-gradient(180deg,#154256 0%,#082534 36%,#041824 70%,#072938);--rim:#6997ab;--shadow:0 4px 11px #0006,inset 0 1px 3px #bef6ff45;--tint:#56e2fa}
 body.light{--gloss:linear-gradient(180deg,#fff,#e6f4fb 60%,#cde8f5);--rim:#75a7c0;--shadow:0 4px 10px #11375323,inset 0 1px 3px #fff;--tint:#007292}
-#dashboard .tile.glass,#dashboard #favorites:not(.selected),#dashboard #all:not(.selected),#dashboard #footer{background:var(--gloss);border:2px solid var(--rim);box-shadow:var(--shadow);color:var(--ink)}
-#dashboard .tile.glass,#dashboard #favorites,#dashboard #pickSound,#dashboard #pickPopular{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 6px;font:700 26px/1.05 'Arial Narrow','Segoe UI',sans-serif;letter-spacing:-.4px}
+#dashboard .tile.glass,#dashboard #favorites:not(.selected),#dashboard #all,#dashboard #footer{background:var(--gloss);border:2px solid var(--rim);box-shadow:var(--shadow);color:var(--ink)}
+#dashboard .tile.glass,#dashboard #all,#dashboard #favorites,#dashboard #pickSound,#dashboard #pickPopular{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 6px;font:700 26px/1.05 'Arial Narrow','Segoe UI',sans-serif;letter-spacing:-.4px}
 #dashboard .tile.glass{border-radius:18px}
-#dashboard .tile.glass:hover,#dashboard #favorites:hover{border-color:var(--accent);box-shadow:var(--shadow),0 0 12px #fb962c42}
+#dashboard .tile.glass:hover,#dashboard #all:hover,#dashboard #favorites:hover{border-color:var(--accent);box-shadow:var(--shadow),0 0 12px #fb962c42}
 #dashboard #home.active{color:#fff;background:linear-gradient(#d76409,#8d3407 65%,#c25308);border-color:#ffbf59;box-shadow:inset 0 0 10px #ffc14c88,0 0 15px #e6711f5c}
 #dashboard .symbol{display:inline-block;width:42px;height:42px;flex:none;vertical-align:middle;pointer-events:none;background:none;position:static;margin:0}
 #dashboard .symbol.radio,#dashboard .symbol.bars,#dashboard .symbol.headphones,.towerIcon{color:var(--accent)}
@@ -201,13 +201,13 @@ body.light:before{color:#18536b;font-weight:600}
  background:radial-gradient(ellipse at 86% 9%,#fff5de,transparent 21%),linear-gradient(180deg,#fff 0%,#f6fcff 17%,#e0f2fc 30%,#edf8ff 74%,#deeff9);
  border-radius:26px;box-shadow:0 5px 25px #11546e0b
 }
-.light #dashboard .tile.glass,.light #dashboard #pickSound:not(.active),.light #dashboard #pickPopular:not(.active),.light #dashboard #all:not(.selected),.light #dashboard #favorites:not(.selected){
+.light #dashboard .tile.glass,.light #dashboard #pickSound:not(.active),.light #dashboard #pickPopular:not(.active),.light #dashboard #all,.light #dashboard #favorites:not(.selected){
  background:var(--glass);border:2px solid var(--rim);box-shadow:var(--shadow);color:var(--ink)
 }
 .light #dashboard .tile.glass .symbol{filter:none}
 .light #dashboard .tile.glass:not(.active) .symbol,.light #dashboard .symbol.audioWave{color:#0a7692}
 .light #dashboard .symbol.popular,.light #dashboard .symbol.radio,.light #dashboard .towerIcon,.light #dashboard .symbol.headphones,.light #dashboard .symbol.bars{color:#e78605}
-.light #dashboard #home.active,.light #dashboard #all.selected,.light #dashboard #favorites.selected,.light #dashboard #pickSound.active,.light #dashboard #pickPopular.active,.light #dashboard #plShuffle.selected,.light #dashboard #plRepeat.selected,.light #saveLinks,.light dialog button.active{
+.light #dashboard #home.active,.light #dashboard #favorites.selected,.light #dashboard #pickSound.active,.light #dashboard #pickPopular.active,.light #dashboard #plShuffle.selected,.light #dashboard #plRepeat.selected,.light #saveLinks,.light dialog button.active{
  background:var(--gold);color:var(--ink);border:2px solid var(--gold-line);box-shadow:inset 0 1px 1px #fff,0 4px 10px #cc800f20
 }
 .light #dashboard #home.active{background:linear-gradient(155deg,#ffe4a0,#ffb331)}

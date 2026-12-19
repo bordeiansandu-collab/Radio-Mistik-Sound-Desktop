@@ -1,10 +1,16 @@
-# Radio Mistik Sound Desktop 1.2.1
+# Radio Mistik Sound Desktop 1.3.0
 
 Player pentru Windows x64. Kitul include Electron și mediul Node.js necesar aplicației. Nu este necesară instalarea separată a Node.js.
 
-[Descarcă installerul Windows x64](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases/download/v1.2.1/Radio.Mistik.Sound.Setup.1.2.1.exe) · [Fișiere și SHA-256](https://github.com/bordeiansandu-collab/Radio-Mistik-Sound-Desktop/releases/tag/v1.2.1)
+Installerul creează scurtăturile Radio Mistik Sound pe Desktop și în meniul Start, inclusiv la actualizare.
 
-## Redarea în 1.2.1
+În **Liste de redare**, tabul Radio reunește posturile, iar Playlist 1 primește melodiile locale din lista veche. Apasă **+** pentru o listă nouă. Cu clic dreapta pe un tab poți salva sau goli lista, redenumi ori șterge un tab de muzică. Butonul **Șterge playlist** golește doar lista selectată. Fișierele audio rămân pe disc.
+
+Importă fișiere PLS, M3U sau M3U8 în lista dorită. Aplicația omite duplicatele și îți propune o listă de muzică pentru fișierele locale dacă alegi Radio. Din meniul ⋯ poți copia sursa completă, muta sau copia piesa și gestiona favoritele.
+
+Poți naviga între liste fără să întrerupi redarea. Săgeata indică lista din care se redă, iar Anterior și Următor urmăresc acea listă. Titlul de deasupra copertei se adaptează imaginii disponibile. Acasă și Toate folosesc stilul temei selectate.
+
+## Redarea
 
 Cele trei puncte de sub copertă sunt verzi în redare, portocalii la conectare, galbene la reconectare, albastre în pauză, gri la oprire și roșii la eroare. În playlist, ▶ marchează sursa redată. Când transferul întârzie, marcajul rămâne activ cât timp continuă redarea din memoria tampon. La întreruperea redării reapare cercul.
 
@@ -12,8 +18,8 @@ Cele trei puncte de sub copertă sunt verzi în redare, portocalii la conectare,
 
 1. În versiunea curentă exportă o copie JSON din Setări. Pentru o copie completă închide prin Ieșire și salvează separat directorul de profil Electron din %APPDATA%. Nu șterge datele aplicației.
 2. Verifică amprenta kitului cu Get-FileHash în PowerShell și compară rezultatul cu SHA256.txt. Fișierul nu are semnătură digitală Authenticode. Nu dezactiva protecțiile Windows.
-3. Închide instanțele aplicației. Rulează Radio.Mistik.Sound.Setup.1.2.1.exe cu același cont și păstrează modul și directorul instalării existente. Nu dezinstala în prealabil. Instalatorul este configurat să afișeze progresul și să se închidă după succes. Deschide aplicația din meniul Start.
-4. Verifică posturile, ordinea, favoritele, volumul, tema și adresele serviciilor. Dacă folosești deja o versiune preliminară 1.2.1, identifică noul kit prin SHA-256. Profilurile de previzualizare, inclusiv Profil-VU și Profil-Manual, nu se transferă automat. Pentru transfer intenționat folosește exportul JSON și restaurează numai după ce ai salvat profilul curent.
+3. Închide instanțele aplicației. Rulează Radio.Mistik.Sound.Setup.1.3.0.exe cu același cont și păstrează modul și directorul instalării existente. Nu dezinstala în prealabil. Instalatorul este configurat să afișeze progresul și să se închidă după succes. Deschide aplicația din meniul Start.
+4. Verifică posturile, ordinea, favoritele, volumul, tema și adresele serviciilor. Profilurile de previzualizare, inclusiv Profil-VU și Profil-Manual, nu se transferă automat. Pentru transfer intenționat folosește exportul JSON și restaurează numai după ce ai salvat profilul curent.
 
 ## Sunet și interfață
 
@@ -40,7 +46,7 @@ Pentru fluxuri incompatibile cu accesul Web Audio, inclusiv restricții CORS, pl
 
 ## Revenire
 
-Înainte de actualizare exportă JSON în versiunea veche, închide cu Ieșire și copiază separat întregul profil userData. La revenire păstrează separat și profilul nou. Instalează kitul local 1.2.0 și restaurează copia creată cu 1.2.0, cu aplicația oprită dacă restaurezi întregul profil. Nu amesteca bazele Chromium și nu importa în versiunea veche JSON-ul nou fără verificare.
+Înainte de actualizare exportă JSON în versiunea veche, închide cu Ieșire și copiază separat întregul profil userData. La revenire păstrează separat și profilul nou. Instalează kitul local 1.2.1 și restaurează copia creată cu 1.2.1, cu aplicația oprită dacă restaurezi întregul profil. Nu amesteca bazele Chromium și nu importa în versiunea veche JSON-ul nou fără verificare.
 
 ## Dezvoltare
 

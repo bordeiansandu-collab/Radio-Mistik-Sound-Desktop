@@ -1,12 +1,12 @@
 'use strict'
 ;(()=>{
  const api=window.radio
- const keys=['eqV1','sensitivity','fadeAudio','launchWindows','mediaKeys','systemTheme','primaryStations','lastRadio','scope','trayOnly','muted','autoPlay','autoUpdate','playlistMuted','trackNotifications','theme','station','uiScale','volume','playlistVolume','personalPlaylist','timerAction','minutes']
+ const keys=['eqV1','sensitivity','fadeAudio','launchWindows','mediaKeys','systemTheme','primaryStations','lastRadio','scope','trayOnly','muted','autoPlay','autoUpdate','playlistMuted','trackNotifications','theme','station','uiScale','volume','playlistVolume','personalPlaylist','listLayout','timerAction','minutes']
  const collect=()=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)??(k==='personalPlaylist'?'[]':null)]).filter(([,v])=>v!==null))
  const say=text=>$('dataStatus').textContent=text
  let restoring=false
  async function snapshot(){
-   if(restoring||!localStorage.migration121)return
+   if(window.profileInvalid||restoring||!localStorage.migration121)return
    try{await api.backup('snapshot',collect())}catch{say('Copia automată nu a putut fi salvată.')}
  }
  for(const id of ['scope','trayOnly']){

@@ -77,12 +77,12 @@ station.onchange=()=>{
 for(const [id,key] of [['pickSound','sound'],['pickPopular','popular']])$(id).onclick=()=>{station.value=key;station.onchange()}
 $('histnav').onclick=()=>{$('history').scrollIntoView({behavior:'smooth',block:'center'})};$('light').onclick=()=>{document.body.classList.add('light');localStorage.theme='light'};$('theme').onclick=()=>{document.body.classList.remove('light');localStorage.theme='dark'};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).click());
 
-$('settings').onclick=()=>$('prefs').showModal();$('prefClose').onclick=()=>$('prefs').close();$('prefLight').onclick=()=>$('light').click();$('prefDark').onclick=()=>$('theme').click();$('home').classList.add('active');
+$('settings').onclick=()=>$('prefs').showModal();$('prefClose').onclick=()=>$('prefs').close();$('prefLight').onclick=()=>$('light').click();$('prefDark').onclick=()=>$('theme').click();
 
 const scalePref=$('uiScale');const allowedScales=['auto','75','90','100','110','125','150'];let savedScale=localStorage.getItem('uiScale');scalePref.value=allowedScales.includes(savedScale)?savedScale:'auto';
 function fitDashboard(){const d=$('dashboard');const scale=scalePref.value==='auto'?1:Number(scalePref.value)/100;const zoom=Math.max(0.47,scale*Math.min(innerWidth/1670,(innerHeight-35-7)/969));d.style.setProperty('--nav-gap',7/zoom+'px');d.style.zoom=zoom;$('scaleInfo').textContent=Math.round(scale*100)+'%';}scalePref.addEventListener('change',()=>{localStorage.setItem('uiScale',scalePref.value);fitDashboard()});window.addEventListener('resize',fitDashboard);new ResizeObserver(fitDashboard).observe($('viewport'));fitDashboard();new MutationObserver(()=>{$('connection').textContent=document.body.classList.contains('live')?'● Conectat':'● '+$('status').textContent}).observe($('status'),{childList:true});
 
-$('art').addEventListener('error',()=>{if(!$('art').src.endsWith('/logo.png'))$('art').src='logo.png'});
+$('art').addEventListener('error',()=>{$('stationHeading').textContent='Acum asculți la';if($('art').getAttribute('src')!==defaultLogo())$('art').src=defaultLogo()});
 
 function defaultLogo(){
  return document.body.classList.contains('light')?'mistik-light.svg':'mistik-dark.svg'
@@ -150,6 +150,7 @@ function setListeners(count){
 {
  const image=document.getElementById('art')
  const fit=()=>{
+   $('stationHeading').textContent=image.naturalWidth&&!['mistik-dark.svg','mistik-light.svg','logo.png'].includes(image.getAttribute('src'))?'Acum':'Acum asculți la'
    const style=getComputedStyle(image.parentElement)
    const maxWidth=parseFloat(style.getPropertyValue('--max-w'))
    const maxHeight=parseFloat(style.getPropertyValue('--max-h'))
