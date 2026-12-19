@@ -100,7 +100,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:25px;height:25px;b
 #dashboard #personalList li button:first-child:before{width:77px}
 #dashboard #personalList li button.online:before{content:'◉'}
 #dashboard #personalList li button.starred:before{content:'★';color:#ffb734}
-#dashboard #personalList li:has(.selected):before{content:'▶ ' counter(item)}
+
 #dashboard #personalList li:has(.selected) button{color:white}
 
 /* Interacțiune și accesibilitate */
@@ -121,7 +121,7 @@ button:focus:not(:focus-visible){outline:none}
 #play svg,#plPlay svg{width:48px;height:48px}
 #plStop svg{width:25px;height:25px}
 #dashboard .audio-control:is(#mute,#plMute) svg{width:35px;height:35px}
-.audio-control:not(.is-playing) .pause-icon,.audio-control.is-playing .start-icon,
+.audio-control:not(.is-playing,.is-pending) .pause-icon,.audio-control:is(.is-playing,.is-pending) .start-icon,
 #plMute:not(.muted) .sound-off,#plMute.muted .sound-on{display:none}
 #plMute.muted{color:var(--accent)}
 

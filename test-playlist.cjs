@@ -1,10 +1,10 @@
 ﻿const fs=require('fs'),assert=require('node:assert/strict'),vm=require('node:vm')
-const nodes={},element=()=>({classList:{toggle(){}},setAttribute(k,v){this[k]=v},append(...a){this.children=a},replaceChildren(...a){this.children=a}})
+const nodes={},element=()=>({classList:{toggle(name,value){this[name]=value}},setAttribute(k,v){this[k]=v},append(...a){this.children=a},replaceChildren(...a){this.children=a}})
 const localStorage={},document={getElementById:id=>nodes[id]??=element(),createElement:element}
 let audio
 class Audio{constructor(){audio??=this} async play(){this.paused=false}pause(){this.paused=true}removeAttribute(){this.src=''}load(){}}
 function boot(){
- const ctx={audio:new Audio(),playback:{state(){}},window:{radio:{audience:async()=>null,localURL(){},onSong(){},track:async()=>({}),tags:async()=>({})}},document:{...document,body:element(),addEventListener(){}},Audio,clearTimeout,setTimeout,localStorage,Blob,URL,station:{value:'sound'},stations:{sound:['test']},epoch:0,starting:0,wanted:false,artworkGeneration:0,lastTrack:'',defaultLogo:()=>"mistik-dark.svg",syncUI(){},setListeners(){},setTrackText(){},record(){},clearInterval(){},setInterval(){},recovery:()=>({reset(){},begin:()=>true}),$:document.getElementById,meter:{resume(){},play(a,url){a.src=url;return a.play()}}}
+ const ctx={audio:new Audio(),playback:{state(){}},window:{radio:{audience:async()=>null,localURL(){},onSong(){},track:async()=>({}),tags:async()=>({})}},document:{...document,body:element(),addEventListener(){}},Audio,clearTimeout,setTimeout,localStorage,Blob,URL,station:{value:'sound'},stations:{sound:['test']},epoch:0,starting:0,wanted:false,artworkGeneration:0,lastTrack:'',defaultLogo:()=>"mistik-dark.svg",syncUI(){},setListeners(){},setTrackText(){},record(){},clearInterval(){},setInterval(){},recovery:()=>({reset(){},begin:()=>true,playing(){}}),$:document.getElementById,meter:{resume(){},play(a,url){a.src=url;return a.play()}}}
  ctx.processedAudio=ctx.audio;ctx.directAudio=new Audio();
  vm.runInNewContext(fs.readFileSync('player.js','utf8')+';\n'+fs.readFileSync('playlist.js','utf8'),ctx)
 }
@@ -17,6 +17,39 @@ nodes.audioFiles.onchange({target:{files:[new File(['test'],'local.mp3')]}})
 assert.deepEqual(nodes.personalList.children.map(x=>x.children[0].textContent),['Radio A','Radio B','Țară','local.mp3'])
 await nodes.personalList.children[3].children[0].onclick()
 assert.match(audio.src,/^blob:/)
+function indicators(status,expected){
+ const arrows=nodes.personalList.children.flatMap((li,i)=>li.children[0].classList.nowPlaying?[i]:[])
+ assert.deepEqual([...arrows],expected)
+ assert.equal(nodes.status.textContent,status)
+ assert.equal(nodes.plPlay.classList['is-playing'],expected.length===1)
+}
+Object.assign(audio,{readyState:4,currentTime:1})
+audio.onplaying()
+indicators('Local',[3])
+const previous=audio.onplaying,lateWait=audio.onwaiting
+await nodes.personalList.children[0].children[0].onclick()
+previous()
+indicators('Conectare…',[])
+audio.onplaying()
+indicators('Online',[0])
+audio.onwaiting()
+indicators('Online',[0])
+audio.readyState=2
+lateWait()
+indicators('Online',[0])
+audio.onwaiting()
+indicators('Se încarcă…',[])
+audio.readyState=4
+audio.currentTime+=1
+audio.ontimeupdate()
+indicators('Online',[0])
+nodes.plPlay.onclick()
+audio.onplaying()
+indicators('Pauză',[])
+await nodes.personalList.children[3].children[0].onclick()
+audio.onplaying()
+indicators('Local',[3])
+console.log('OK delayed callbacks, buffered audio, underflow, recovery, pause, active row')
 nodes.plSave.onclick()
 assert.equal(JSON.parse(localStorage.personalPlaylist).length,3)
 assert.equal(nodes.plPlay['aria-label'],'Pauz\u0103');nodes.plStop.onclick();assert.equal(nodes.plPlay['aria-label'],'Redare')

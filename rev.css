@@ -81,10 +81,10 @@
 #dashboard #plStatus{top:812px;left:633px;width:990px;text-align:center;font-size:17px}
 #dashboard #title,#dashboard #artist,#dashboard #liveAudience:not(.musicMode) .music,#dashboard nav #liveAudience:not(.musicMode) .localMusic,#dashboard nav #liveAudience.musicMode :is(svg:not(.music),span:not(.localMusic)){display:none}
 #dashboard #sourceLabel{top:639px;left:var(--cover-left);width:var(--cover-width);height:186px;display:grid;place-items:center;white-space:normal;overflow-wrap:anywhere;font:bold italic 30px/1.18 'Segoe UI';color:var(--ink);opacity:1}
-#dashboard #status:before{content:'--';font:bold 23px/1 'Segoe UI';letter-spacing:0;margin-right:7px;width:auto;height:auto;background:none;color:inherit;vertical-align:baseline}
-[data-state=on] #dashboard #status:before{color:#28ab69}
-[data-state=wait] #dashboard #status:before{color:#db9410}
-[data-state=error] #dashboard #status:before{color:#d84642}
+
+
+
+
 #dashboard #footer{justify-content:center}
 #dashboard #footer:has(#current:not(:empty)) :is(strong,svg),#ticker:has(#current:empty){display:none}
 #ticker{display:flex;width:100%;min-width:0;overflow:hidden;justify-content:center;gap:72px}
@@ -111,3 +111,22 @@
 #dashboard #meter{top:58px;left:578px;width:761px;height:108px;z-index:1;overflow:visible;grid-template-rows:minmax(0,1fr)}
 #dashboard #meter i{align-self:stretch;min-height:0}
 
+
+#dashboard #stationHeading{top:304px;left:var(--cover-left);width:var(--cover-width);text-align:center}
+#dashboard #info{top:662px;left:var(--cover-left);width:var(--cover-width);max-width:none;text-align:center}
+#signal{display:flex;align-items:center;justify-content:center;gap:6px;color:inherit;--led:#939ba2}
+#dashboard #status{font:italic bold 23px/32px 'Segoe UI';margin:0 3px 0 0}
+#signal i{width:9px;height:9px;border-radius:50%;background:var(--led)}
+[data-state=on] #signal{--led:#1ebb69}
+[data-state=wait] #signal{--led:#f08724}
+[data-state=retry] #signal{--led:#efc500}
+[data-state=pause] #signal{--led:#348af5}
+[data-state=error] #signal{--led:#ef4343}
+:is([data-state=on],[data-state=wait],[data-state=retry]) #signal i{animation:pulseDot 1.32s ease-in-out infinite}
+#signal i:nth-of-type(2){animation-delay:.22s}
+#signal i:nth-of-type(3){animation-delay:.44s}
+@keyframes pulseDot{0%,60%,100%{opacity:.42}30%{opacity:1;transform:scale(1.16)}}
+#dashboard #sourceLabel{top:701px;height:auto;max-height:108px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#dashboard #personalList li button:first-child:before{width:77px;height:32px;line-height:32px;vertical-align:middle;content:'◉';color:#0ccad7}
+#dashboard #personalList li button:first-child.nowPlaying:before{content:'▶'}
+.light #dashboard #personalList li button:first-child:before{color:#0a809e}

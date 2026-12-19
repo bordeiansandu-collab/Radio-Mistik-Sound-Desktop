@@ -6,7 +6,7 @@
  const say=text=>$('dataStatus').textContent=text
  let restoring=false
  async function snapshot(){
-   if(restoring||!localStorage.migration120)return
+   if(restoring||!localStorage.migration121)return
    try{await api.backup('snapshot',collect())}catch{say('Copia automată nu a putut fi salvată.')}
  }
  for(const id of ['scope','trayOnly']){
@@ -20,8 +20,8 @@
      $(id).checked=prefs[id]
      $(id).onchange=()=>api.setPrefs({[id]:$(id).checked}).catch(()=>say('Preferința nu a fost salvată.'))
    }
-   if(!localStorage.migration120){
-     api.migration(collect()).then(()=>{localStorage.migration120='1';snapshot()})
+   if(!localStorage.migration121){
+     api.migration(collect()).then(()=>{localStorage.migration121='1';snapshot()})
        .catch(()=>say('Copia inițială nu a putut fi creată. Datele existente au fost păstrate.'))
    }else snapshot()
  }).catch(()=>say('Preferințele nu pot fi citite.'))

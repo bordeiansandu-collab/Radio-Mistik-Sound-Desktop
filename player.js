@@ -9,22 +9,29 @@ const retry=recovery(audio,()=>wanted&&activeSource.live,()=>start(true),message
  state(message)
 },directAudio,()=>audio)
 function controls(){
- const playing=wanted
+ const playing=isPlaying()
  $('plPlay').classList.toggle('is-playing',playing)
- $('plPlay').setAttribute('aria-label',playing?'Pauză':'Redare')
- $('plPlay').title=playing?'Pauză':'Redare'
+ // Pause remains available to cancel a pending connection.
+ $('plPlay').classList.toggle('is-pending',wanted&&!playing)
+ $('plPlay').setAttribute('aria-label',wanted?'Pauză':'Redare')
+ $('plPlay').title=wanted?'Pauză':'Redare'
  const navigate=!!activeSource.item&&queueControls?.count()>1
  for(const id of ['plNext','plPrev'])$(id).disabled=!navigate
  $('plRepeat').disabled=activeSource.live
  $('plShuffle').disabled=!navigate||activeSource.live
  queueControls?.paint()
 }
+function isPlaying(text=phase){
+ return wanted&&(text==='● LIVE'||text==='În redare')&&!audio.paused&&!audio.ended&&!audio.error
+}
 function state(text){
  phase=text
- if(typeof document.body.setAttribute==='function')document.body.setAttribute('data-state',/indisponibil|Fără conexiune/i.test(text)?'error':/LIVE|În redare/.test(text)?'on':/Conectare|Reconectare|încarcă/i.test(text)?'wait':'idle')
- document.body.classList.toggle('live',text==='● LIVE')
- $('status').textContent=text==='● LIVE'&&backupPlaying?'LIVE · rezervă':text.replace(/^● /,'')
- const playing=text==='● LIVE'||text==='În redare'
+ const playing=isPlaying(text)
+ const mode=playing?'on':/indisponibil|Fără conexiune/i.test(text)?'error':text==='Pauză'?'pause':/Reconectare/.test(text)?'retry':/Conectare|încarcă/i.test(text)?'wait':'idle'
+ document.body.setAttribute?.('data-state',mode)
+ document.body.classList.toggle('live',playing&&activeSource.live)
+ $('status').textContent=playing?(activeSource.live?'Online':'Local'):mode==='idle'?'Oprit':text
+ $('status').title=playing&&backupPlaying?'Flux de rezervă':''
  const name=[track.artist,track.title||(!activeSource.live?activeSource.name.replace(/\.[^.]+$/,''):'')].filter(Boolean).join(' – ')||track.stationName||$('title').textContent||activeSource.name
  playback.state('universal',text==='Oprit'?'Redare oprită':text,playing?name:'')
  $('current').title=playing?name:''
@@ -36,8 +43,7 @@ function details(data={}){
  if(data.title)record(data)
  const src=activeSource
  const name=src.station||src.item?src.name:data.stationName||src.name
- $('sourceKind').textContent=src.station?'Radio':src.live?'Online':'Local'
- $('sourceLabel').textContent=src.live?(stations[src.station]?.name||name):'Muzica ta'
+ $('sourceLabel').textContent=src.live?(stations[src.station]?.name||name):data.title||src.name.replace(/\.[^.]+$/,'')
  $('sourceLabel').title=$('sourceLabel').textContent
  $('liveAudience').classList?.toggle('musicMode',!src.live||!(src.station||src.item||src.url))
  setTrackText('title',data.title||(src.live?name:src.name.replace(/\.[^.]+$/,'')))
@@ -139,9 +145,10 @@ async function start(reconnecting=false){
  if(!reconnecting){retry.reset();backupPlaying=false;returnAttempts=0}
  release()
  const id=epoch,source=activeSource
+ bindPlayback(id)
  wanted=true
  setListeners(null);$('dj').textContent=''
- state('Conectare…');details()
+ state(reconnecting?'Reconectare…':'Conectare…');details()
  if(source.live&&!retry.begin())return
  watchAudience(source,id)
  metadata()
@@ -170,8 +177,37 @@ function failure(){
  else{wanted=false;state('Redare indisponibilă')}
 }
 window.radio.onSong((id,t)=>{if(id===epoch&&wanted&&(!activeSource.station||activeSource.custom)&&activeSource.live&&!activeSource.config?.meta){if(activeSource.config?.cover||activeSource.config?.avatar)configuredDetails(activeSource,t,id);else details(t)}})
-for(const media of [processedAudio,directAudio]){
-media.onplaying=()=>{if(media!==audio)return;if(wanted&&!audio.paused&&!audio.error){state(activeSource.live?'● LIVE':'În redare');if(track.title)record(track);afterPlaying()}}
+function bindPlayback(generation){
+ const since=globalThis.performance?.now()??0
+ for(const media of [processedAudio,directAudio]){
+ function current(event){
+  return generation===epoch && media===audio && wanted &&
+    (!event || event.timeStamp>=since) && !retry.pending?.()
+ }
+ function ready(){
+  return !media.paused&&!media.error&&!media.ended&&!media.seeking&&media.readyState>=3
+ }
+ let waitingAt=null
+ function playing(event){
+  if(!current(event)||!ready()||isPlaying())return
+  waitingAt=null
+  if(activeSource.live)retry.playing()
+  state(activeSource.live?'● LIVE':'În redare')
+  if(track.title)record(track)
+  afterPlaying()
+ }
+ media.onplaying=playing
+ // A stalled download can still have seconds of playable audio buffered.
+ // Only waiting signals a playback interruption. The watchdog handles a
+ // transport which stops progressing without sending a waiting event.
+ media.onwaiting=event=>{
+  if(!current(event)||media.paused||media.error||media.ended||ready())return
+  waitingAt=media.currentTime
+  if(!phase.startsWith('Reconectare'))state('Se încarcă…')
+ }
+ media.ontimeupdate=event=>{
+  if(waitingAt!==null&&media.currentTime>waitingAt)playing(event)
+ }
 function afterPlaying(){
  const id=epoch
  clearInterval(fadeTimer)
@@ -180,7 +216,7 @@ function afterPlaying(){
   fadeTimer=setInterval(()=>{if(++step>=10||epoch!==id)clearInterval(fadeTimer);if(id===epoch)audio.volume=Number(slider.value)/100*step/10},30)
  }
  if(!backupPlaying||returnAttempts>=3)return
- $('status').textContent='LIVE · rezervă'
+
  clearTimeout(returnTimer)
  let tries=0
  async function check(){
@@ -192,13 +228,18 @@ function afterPlaying(){
  }
  returnTimer=setTimeout(check,60000)
 }
-media.onwaiting=()=>{if(media!==audio)return;if(wanted&&!audio.paused)state('Se încarcă…')}
-media.onerror=()=>{if(media!==audio)return;if(audio.error&&!audio.tryCors)failure()}
-media.onended=()=>{if(media!==audio)return;
+media.onpause=event=>{
+ if(current(event)&&media.src&&media.paused&&!media.ended&&!media.error&&(['● LIVE','În redare'].includes(phase)||waitingAt!==null)){
+  wanted=false;state('Pauză')
+ }
+}
+media.onerror=event=>{if(current(event)&&media.error&&!media.tryCors)failure()}
+media.onended=event=>{if(!current(event))return
  if(!wanted||!audio.ended)return
  if(typeof finishSong==="function")finishSong()
  if(activeSource.live)failure()
  else queueControls.ended()
+}
 }
 }
 $('plPlay').onclick=()=>{
@@ -208,7 +249,7 @@ $('plPlay').onclick=()=>{
   else{wanted=false;audio.pause()}
   state('Pauză')
  }else if(!activeSource.live&&phase==='Pauză'&&audio.src){
-  wanted=true;meter.resume();controls()
+  wanted=true;bindPlayback(epoch);meter.resume();state('Se încarcă…')
   const id=epoch
   audio.play().catch(()=>{if(id===epoch)failure()})
  }else start()

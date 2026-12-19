@@ -21,9 +21,10 @@ function recovery(media,desired,restart,display,alternate,getMedia=()=>media){
  window.addEventListener('offline',()=>{cancel();if(desired())display('Fără conexiune')})
  window.addEventListener('online',wake)
  window.radio.onResume(wake)
- for(const target of [media,alternate].filter(Boolean)){
- target.addEventListener('playing',()=>{if(desired()){cancel();last=stable=Date.now();progress=getMedia().currentTime}})
- for(const event of ['waiting','stalled'])target.addEventListener(event,()=>{if(desired()&&!timer)display('Se încarcă…')})
+ // Only the player can validate the source and the generation of an event.
+ function playing(){
+   if(!desired())return
+   cancel();last=stable=Date.now();progress=getMedia().currentTime
  }
  setInterval(()=>{
    if(!desired()||timer||!navigator.onLine)return
@@ -33,6 +34,6 @@ function recovery(media,desired,restart,display,alternate,getMedia=()=>media){
      if(stable&&now-stable>15000)attempt=0
    }else if(last&&now-last>=20000)fail()
  },2000)
- return {reset,begin,fail}
+ return {reset,begin,fail,playing,pending:()=>!!timer||exhausted}
 }
 window.recovery=recovery

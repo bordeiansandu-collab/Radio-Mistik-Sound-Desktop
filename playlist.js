@@ -28,7 +28,17 @@ let favoritesOnly=false
 const isRadio=x=>/^https?:/i.test(x.url)
 const visible=x=>!favoritesOnly||(isRadio(x)&&x.favorite)
 function count(){msg('')}
-function render(){if(el("manager")?.open)manage();count();el('personalList').replaceChildren(...items.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');b.textContent=x.name;b.classList.toggle('online',isRadio(x));b.classList.toggle('starred',!!x.favorite);b.onclick=()=>play(i);b.classList.toggle('selected',i===index);d.textContent='×';d.setAttribute('aria-label','Elimină '+x.name);d.onclick=()=>{if(i===index){halt();index=-1}else if(i<index)index--;if(x.url.startsWith('blob:'))URL.revokeObjectURL(x.url);items.splice(i,1);render();persist()};
+let marked
+function markPlaying(){
+ const row=activeSource.item?items.indexOf(activeSource.item):-1
+ const button=row<0?null:el('personalList').children[row]?.children[0]
+ const next=isPlaying()?button:null
+ if(next===marked)return
+ marked?.classList.toggle('nowPlaying',false)
+ next?.classList.toggle('nowPlaying',true)
+ marked=next
+}
+function render(){if(el("manager")?.open)manage();count();el('personalList').replaceChildren(...items.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');b.textContent=x.name;b.classList.toggle('nowPlaying',x===activeSource.item&&isPlaying());if(x===activeSource.item)marked=b;b.classList.toggle('online',isRadio(x));b.classList.toggle('starred',!!x.favorite);b.onclick=()=>play(i);b.classList.toggle('selected',i===index);d.textContent='×';d.setAttribute('aria-label','Elimină '+x.name);d.onclick=()=>{if(i===index){halt();index=-1}else if(i<index)index--;if(x.url.startsWith('blob:'))URL.revokeObjectURL(x.url);items.splice(i,1);render();persist()};
 const duration=document.createElement('span')
 duration.textContent=isRadio(x)?'(live)':x.duration||'—'
 if(!isRadio(x)&&!x.duration&&!x.loading&&i<200){
@@ -256,6 +266,7 @@ queueControls={
  clear(){index=-1;render()},
  ended(){repeat?play(index):next()},
  paint(){
+  markPlaying()
   el('plRepeat').classList.toggle('selected',repeat&&!activeSource.live)
   el('plShuffle').classList.toggle('selected',shuffle&&!activeSource.live)
  }

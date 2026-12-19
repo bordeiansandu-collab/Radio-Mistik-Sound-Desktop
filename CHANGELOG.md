@@ -1,3 +1,11 @@
+# 1.2.1 · 19 decembrie 2026
+
+- Am ajustat microfonul coperții implicite în ambele teme. Coperțile primite de la posturi și cele ale pieselor rămân neschimbate.
+- Am centrat „Acum asculți la” și am mutat indicatorul cu trei puncte sub copertă. Fișierele audio locale au indicator propriu.
+- În playlist, săgeata ▶ înlocuiește cercul pe rândul aflat în redare. Numerele și titlurile își păstrează poziția.
+- Playerul distinge între întârzierea unui transfer și întreruperea redării. Evenimentele întârziate ale surselor anterioare sunt ignorate.
+- La actualizare se păstrează profilul aplicației. La prima pornire, aplicația salvează o copie a setărilor pentru 1.2.1.
+
 # 1.2.0 · 18 decembrie 2026
 
 ## Sunet și afișare

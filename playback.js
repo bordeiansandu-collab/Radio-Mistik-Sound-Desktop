@@ -7,7 +7,7 @@ function playbackDisplay(document){
  function state(source,message,name=''){
   if(owner && owner!==source && !name)return
   owner=name?source:null
-  label.textContent=name?'Acum asculți:':message
+  label.textContent=name?'Acum asculți la':message
   if(current.textContent!==name)current.textContent=name
  }
  function watch(source,media,getName,enabled=()=>true){

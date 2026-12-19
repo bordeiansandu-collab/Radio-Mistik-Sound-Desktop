@@ -1,6 +1,6 @@
 {
   "name": "radio-mistik-sound",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "main": "main.js",
   "scripts": {
     "build": "electron-builder --win nsis --publish never",
@@ -88,7 +88,7 @@
       "recovery.js",
       "policy.js", "personal.js", "formats.js", "services.js", "enhance.js", "rev.css"
     ],
-    "artifactName": "Radio Mistik Sound Setup ${version}.${ext}",
+    "artifactName": "Radio.Mistik.Sound.Setup.${version}.${ext}",
     "electronVersion": "45.7.0"
   },
   "description": "Radio Mistik Sound Desktop",

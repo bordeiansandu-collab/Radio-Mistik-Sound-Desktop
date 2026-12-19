@@ -107,7 +107,7 @@ handle('report-error',(e,v)=>{
 handle('notify-track',(e,v)=>{if(trusted(e)&&typeof v==='string'&&Notification.isSupported())new Notification({title:'Radio Mistik Sound',body:v.slice(0,200)}).show()});
 setup({handle,window:()=>win,prefs,saveState,contacts,log})
 handle('migration-backup',(_,storage)=>{
- const file=path.join(profile,'inainte-de-1.2.0.json')
+ const file=path.join(profile,'inainte-de-1.2.1.json')
  if(fs.existsSync(file))return true
  const backup=require('./policy').validate({schema:1,storage,prefs,contacts:contacts.read()})
  atomic(file,JSON.stringify(backup,null,2))
